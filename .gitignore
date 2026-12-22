@@ -5,3 +5,11 @@
 
 # Keep the private ChatGPT conversation local.
 /docs/brainstorm.md
+
+node_modules/
+.next/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/

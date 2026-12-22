@@ -1,0 +1,6 @@
+docs/
+plans/
+tests/
+test-results/
+playwright-report/
+.env*
