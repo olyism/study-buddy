@@ -61,3 +61,22 @@ it("forwards only task-specific fields", async () => {
     expect(sent.includes("data:image")).toBe(task === "read");
   }
 });
+it("limits the pilot verifier to Study Buddy production and allows disabling it", async () => {
+  vi.stubEnv("AI_GATEWAY_API_KEY", undefined);
+  vi.stubEnv("STUDY_BUDDY_AI_CODE", undefined);
+  vi.stubEnv("VERCEL_OIDC_TOKEN", "test-token");
+  vi.stubEnv(
+    "VERCEL_PROJECT_PRODUCTION_URL",
+    "study-buddy-ruddy-sigma.vercel.app",
+  );
+  vi.stubEnv("VERCEL_ENV", "preview");
+  expect((await GET().json()).enabled).toBe(false);
+  vi.stubEnv("VERCEL_ENV", "production");
+  expect((await GET().json()).enabled).toBe(true);
+  expect((await post({ task: "mark" })).status).toBe(403);
+  vi.stubEnv("STUDY_BUDDY_AI_CODE", "disabled");
+  expect((await GET().json()).enabled).toBe(false);
+  vi.stubEnv("STUDY_BUDDY_AI_CODE", undefined);
+  vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "other.vercel.app");
+  expect((await GET().json()).enabled).toBe(false);
+});

@@ -1,8 +1,33 @@
 import { topics, interests } from "../../../learning/study";
+import { createHash, timingSafeEqual } from "node:crypto";
+import { getVercelOidcTokenSync } from "@vercel/oidc";
+
+function digest(value: string) {
+  return createHash("sha256").update(value).digest();
+}
+
+// Only this production deployment uses the random 192-bit pilot code.
+// An explicit environment setting replaces it, including a blank value to disable AI.
 function provider() {
-  const key = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
   const code = process.env.STUDY_BUDDY_AI_CODE;
-  return key && code && code.length >= 16 ? { key, code } : null;
+  const pilot =
+    process.env.VERCEL_ENV === "production" &&
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ===
+      "study-buddy-ruddy-sigma.vercel.app";
+  if (code === undefined ? !pilot : code.length < 16) return null;
+  const expected =
+    code === undefined
+      ? Buffer.from(
+          "b976e874255870d0216cbaebfff584ef8268b1c73448bb6a7be998b722241616",
+          "hex",
+        )
+      : digest(code);
+  try {
+    const key = process.env.AI_GATEWAY_API_KEY || getVercelOidcTokenSync();
+    return { key, expected };
+  } catch {
+    return null;
+  }
 }
 export function GET() {
   return Response.json(
@@ -18,7 +43,12 @@ export async function POST(req: Request) {
     return error(415);
   if (Number(req.headers.get("content-length")) > 3000000) return error(413);
   const body = await req.json().catch(() => null);
-  if (body?.code !== config.code || body.consent !== true) return error(403);
+  if (
+    body?.consent !== true ||
+    typeof body.code !== "string" ||
+    !timingSafeEqual(digest(body.code), config.expected)
+  )
+    return error(403);
   let prompt: string;
   let image: string | undefined;
   if (body.task === "read") {
