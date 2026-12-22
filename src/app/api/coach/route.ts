@@ -122,14 +122,37 @@ export async function POST(req: Request) {
         }),
       },
     );
-    if (!result.ok) return error(502);
+    if (!result.ok) {
+      const failure = await result.json().catch(() => null);
+      const message = String(failure?.error?.message ?? failure?.message ?? "");
+      // Report only fixed categories. Provider messages can include user content.
+      const reason = /credit|balance|billing|payment|funds|spend/i.test(message)
+        ? "billing"
+        : /enable|activat|onboard|terms/i.test(message)
+          ? "activation"
+          : /oidc|authenticat|api key|token/i.test(message)
+            ? "authentication"
+            : /provider|model/i.test(message)
+              ? "model"
+              : /rate limit/i.test(message)
+                ? "rate_limit"
+                : "upstream";
+      return Response.json(
+        { error: true, gatewayStatus: result.status, reason },
+        { status: 502 },
+      );
+    }
     const message = (await result.json()).choices?.[0]?.message?.content;
-    if (typeof message !== "string" || !message.trim()) return error(502);
+    if (typeof message !== "string" || !message.trim())
+      return Response.json(
+        { error: true, reason: "empty_response" },
+        { status: 502 },
+      );
     return Response.json(
       { message },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {
-    return error(502);
+    return Response.json({ error: true, reason: "transport" }, { status: 502 });
   }
 }

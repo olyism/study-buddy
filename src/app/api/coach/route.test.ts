@@ -80,3 +80,25 @@ it("limits the pilot verifier to Study Buddy production and allows disabling it"
   vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "other.vercel.app");
   expect((await GET().json()).enabled).toBe(false);
 });
+it("reports billing errors without forwarding provider messages", async () => {
+  vi.stubEnv("STUDY_BUDDY_AI_CODE", code);
+  vi.stubEnv("AI_GATEWAY_API_KEY", "mock");
+  vi.stubGlobal("fetch", async () =>
+    Response.json(
+      { error: { message: "Insufficient credits for private data" } },
+      { status: 402 },
+    ),
+  );
+  const r = await post({
+    task: "mark",
+    confirmed: true,
+    year: 7,
+    interest: "Art",
+    work: "1+1=2",
+  });
+  expect(await r.json()).toEqual({
+    error: true,
+    gatewayStatus: 402,
+    reason: "billing",
+  });
+});
