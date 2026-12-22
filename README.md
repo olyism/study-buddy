@@ -1,6 +1,20 @@
 # Study Buddy
 
-A short Year 7–8 percentages lesson. Students try three questions, see a worked example and try one fresh question. The parent view supports Simplified Chinese, Traditional Chinese and Australian English.
+Year 7–8 maths practice with an optional local profile, six-question diagnostic, adaptive five-question sessions and a separate guided percentages lesson. The skill map covers selected NSW Stage 4 foundations in percentages, fractions, decimals, ratios and rates, algebra and geometry. It is a practice sample. A teacher should review coverage and difficulty before broader use.
+
+## Family practice
+
+Choose a school year, buddy, interest and weekly goal. Take the starting check or choose a topic. Daily practice revisits missed topics and adjusts difficulty based on year and recent answers. Finish a session to count it towards the weekly goal. Use the same browser profile to return.
+
+The weekly report supports Simplified Chinese, Traditional Chinese and Australian English. Select this week or last week to shift the four-week window. Bars show the fraction correct among independent submissions, including skips and delayed checks. The map uses up to five answers per topic, across all dates on the home screen and within the selected week on the parent screen. Strong requires at least three attempts, 80% correct and a correct latest answer. The labels are practice indicators, not formal grades. Download a text report for the selected week or use Your data for a full JSON export.
+
+## Optional AI
+
+Without configuration the site offers all practice and reports and disables AI. For a private pilot, set a random server-only `STUDY_BUDDY_AI_CODE` of at least 16 characters and supply `AI_GATEWAY_API_KEY` or Vercel deployment OIDC credentials. Use .env.local for local development or the project environment settings on Vercel, then restart or redeploy. Give the access code only to participating parents. Gateway use may cost money. Configure spend limits and check the provider’s privacy and retention terms before enabling it for families. The shared code is a pilot access gate and does not verify parental identity.
+
+Each AI request requires parent consent and the code. The site sends a resized JPEG for transcription. The student reviews and corrects the text before marking. Marking sends only that confirmed text, year and interest to the model. Parent advice sends the selected language and six pairs of recent correct and attempted counts. Requests use OpenAI GPT-4.1 mini via Vercel AI Gateway. The app does not persist uploads, transcripts, AI responses or codes. Providers may retain request data. Use anonymous examples without names or faces and check AI feedback for errors.
+
+The automated tests mock AI responses. For a live smoke test use a synthetic handwritten sum, correct its transcription, confirm it, request marking, then try parent advice in each language.
 
 ## Local development
 
@@ -14,7 +28,7 @@ Use Node.js 24 and npm. Run `npm ci`, then `npm run dev` and open [localhost:300
 
 ## Pilot checks
 
-1. On an iPad, enter 14, then choose 80% and enter 72. Choose the sale price, multiply by 1.2 and enter 57.60. Expect a worked example about finding the original price.
+1. On an iPad, choose Start lesson under Percentages in practice. Enter 14, then choose 80% and enter 72. Choose the sale price, multiply by 1.2 and enter 57.60. Expect a worked example about finding the original price.
 2. Enter 72 for the game. Open the parent view, switch languages and verify the report describes the chosen method and successful follow-up.
 3. Open Weekly report on the home screen. Switch languages and compare the two weeks. Counts use the submission date in Sydney, Monday through Sunday. Skipped questions count as submissions. A lesson counts as complete when the final check is submitted.
 4. Start another lesson and refresh halfway through. Choose Resume lesson. After two Sydney calendar days, a new lesson starts with a memory check on a previously practised skill. A miss revisits a prerequisite and a correct answer increases the challenge.

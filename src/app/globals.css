@@ -461,3 +461,176 @@ footer svg {
     font-size: 15px;
   }
 }
+.dashboard {
+  width: min(100%, 1000px);
+  padding: 0;
+  overflow: hidden;
+}
+.hero {
+  width: 100%;
+  grid-template-columns: 1.35fr 1fr;
+  padding: clamp(24px, 4vw, 52px);
+}
+.hero h1 {
+  font-size: clamp(40px, 5vw, 65px);
+}
+.hero .actions strong,
+.goal,
+.map small,
+.map p,
+.review p {
+  font-size: 15px;
+}
+.hero .actions,
+.tools,
+.goal,
+.lesson,
+.trend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.goal {
+  margin-top: 20px;
+}
+progress {
+  width: 105px;
+  height: 12px;
+  accent-color: var(--purple);
+}
+.tools {
+  background: #f5f2ff;
+  border-block: var(--line);
+  padding: 8px 4%;
+  justify-content: space-between;
+  gap: 4px;
+}
+.map {
+  padding: clamp(22px, 4vw, 45px);
+}
+.map h2 {
+  margin-bottom: 6px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(246px, 100%), 1fr));
+  gap: 14px;
+  margin: 23px 0 12px;
+}
+.tiles button,
+.field {
+  border: var(--line);
+  background: white;
+  text-align: left;
+  padding: 14px;
+  justify-content: start;
+  box-shadow: 2px 3px var(--ink);
+}
+.tiles button:hover:not(:disabled) {
+  background: #faf6df;
+  transform: translateY(-2px);
+}
+.tiles svg {
+  margin-left: auto;
+}
+.tiles small {
+  display: block;
+  font-weight: 600;
+  color: #514d67;
+  font-size: 13px;
+}
+.symbol {
+  display: grid;
+  place-items: center;
+  background: #ffe384;
+  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  font-size: 21px;
+}
+.tiles button:nth-child(2n) .symbol {
+  background: #dcd1ff;
+}
+.tiles button:nth-child(3n) .symbol {
+  background: var(--mint);
+}
+.lesson,
+.review {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #cdc8e2;
+  justify-content: space-between;
+}
+summary {
+  cursor: pointer;
+  font-weight: 800;
+}
+.field {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  margin: 10px 0 20px;
+  box-shadow: none;
+}
+.field:focus-visible {
+  outline: 3px solid var(--purple);
+}
+.ai {
+  overflow-wrap: anywhere;
+}
+.ai p,
+.ai label,
+.ai small {
+  display: block;
+  font-size: 16px;
+  margin: 12px 0;
+}
+.ai input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  accent-color: var(--purple);
+}
+.trend {
+  font-size: 14px;
+  margin: 10px 0;
+  gap: 8px;
+}
+.trend progress {
+  flex: 1;
+}
+.family {
+  margin: 20px 0;
+}
+.family h2 {
+  font-size: 24px;
+  margin: 20px 0 10px;
+}
+.family .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 15px;
+  padding: 6px 0;
+}
+@media (max-width: 760px) {
+  .dashboard .hero {
+    max-width: none;
+  }
+  .hero .actions,
+  .tools,
+  .goal {
+    justify-content: center;
+  }
+  .tools button {
+    padding: 6px;
+    font-size: 14px;
+  }
+  .dashboard .art {
+    width: 125px;
+  }
+  .hero h1 {
+    font-size: 36px;
+  }
+}

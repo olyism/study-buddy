@@ -26,7 +26,10 @@ export type Session = {
   current: Problem;
   checking: boolean;
 };
-export type History = { version: 1; sessions: Session[] };
+export type History = import("./study").Study & {
+  version: 1;
+  sessions: Session[];
+};
 export const empty: History = { version: 1, sessions: [] };
 
 export function sydneyDate(now = new Date()) {
@@ -183,7 +186,7 @@ export function begin(history: History, date: string): History {
       )
     : opener(0, "independent");
   return {
-    version: 1,
+    ...history,
     sessions: [
       ...history.sessions,
       { id: `${date}-${index}`, date, attempts: [], current, checking: false },
@@ -248,7 +251,7 @@ export function record(
   return replaceLast(history, { ...s, current, attempts });
 }
 export function replaceLast(history: History, session: Session): History {
-  return { version: 1, sessions: [...history.sessions.slice(0, -1), session] };
+  return { ...history, sessions: [...history.sessions.slice(0, -1), session] };
 }
 export function snapshot(history: History) {
   const s = history.sessions.at(-1);

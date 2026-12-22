@@ -1,3 +1,4 @@
+import { Family } from "./Family";
 import { useState } from "react";
 import { reports } from "../content/report";
 import { weekly, sydneyDate, type History } from "../learning/practice";
@@ -27,7 +28,7 @@ export const labels = {
     yes: "Erase everything",
     cancel: "Cancel",
     privacy:
-      "One learner per browser profile. Anyone using this profile can see progress. It stays on this device and site. Clearing site data removes it.",
+      "One learner per browser profile. Anyone using this profile can see progress. Progress is stored here. Optional AI sends only the data listed in each consent request. Clearing site data removes it.",
     saved: "Progress stays in this browser.",
     temporary:
       "Storage unavailable. New answers last only until you refresh. Download before leaving.",
@@ -54,7 +55,7 @@ export const labels = {
     yes: "全部删除",
     cancel: "取消",
     privacy:
-      "每个浏览器配置仅供一名学生使用。共用此配置的人可以查看记录。记录仅保存在本设备的此网站，清除网站数据会删除记录。",
+      "每个浏览器配置仅供一名学生使用。共用此配置的人可以查看记录。记录保存在本机。可选 AI 服务仅发送每次授权时列出的数据，清除网站数据会删除记录。",
     saved: "进度仅保存在此浏览器中。",
     temporary: "无法保存。刷新后新答案会丢失，请先下载。",
     failed: "无法确认浏览器中的记录是否已删除。",
@@ -80,7 +81,7 @@ export const labels = {
     yes: "全部刪除",
     cancel: "取消",
     privacy:
-      "每個瀏覽器設定檔僅供一名學生使用。共用此設定檔的人可以查看記錄。記錄僅保存在本裝置的此網站，清除網站資料會刪除記錄。",
+      "每個瀏覽器設定檔僅供一名學生使用。共用此設定檔的人可以查看記錄。記錄儲存在本機。可選 AI 服務僅傳送每次授權時列出的資料，清除網站資料會刪除記錄。",
     saved: "進度僅保存在此瀏覽器中。",
     temporary: "無法儲存。重新整理後新答案會遺失，請先下載。",
     failed: "無法確認瀏覽器中的記錄是否已刪除。",
@@ -163,6 +164,7 @@ export function Weekly({
       <div className="weekline">
         {date(w.monday)} – {date(w.sunday)} · Sydney
       </div>
+      <Family h={history} locale={locale} previous={previous} />
       <div className="metric total">
         <strong>{t.sessions}</strong>
         <strong>{w.completed}</strong>

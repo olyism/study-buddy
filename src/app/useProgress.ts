@@ -1,3 +1,4 @@
+import { validStudy } from "../learning/study";
 import { useEffect, useRef, useState } from "react";
 import { empty, type History } from "../learning/practice";
 
@@ -16,6 +17,7 @@ export function useProgress() {
         const data: History = text ? JSON.parse(text) : empty;
         if (
           data.version !== 1 ||
+          !validStudy(data) ||
           !Array.isArray(data.sessions) ||
           data.sessions.some(
             (s) =>

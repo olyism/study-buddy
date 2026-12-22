@@ -3,13 +3,10 @@ import { useState, useRef, useEffect } from "react";
 import {
   ArrowRight,
   BookOpen,
-  Clock3,
   CircleHelp,
   ShieldCheck,
   X,
   RotateCcw,
-  ClipboardList,
-  GraduationCap,
 } from "lucide-react";
 import { type Item } from "../content/items";
 import { reports, observations } from "../content/report";
@@ -24,7 +21,7 @@ import {
 } from "../learning/practice";
 import { useProgress } from "./useProgress";
 import { Weekly, Languages, labels } from "./Weekly";
-import Buddy from "./Buddy";
+import { Dashboard, type View } from "./Practice";
 
 function Question({
   item,
@@ -108,7 +105,7 @@ function Question({
 }
 
 type Stage =
-  "start" | "quiz" | "example" | "check" | "result" | "parent" | "weekly";
+  View | "quiz" | "example" | "check" | "result" | "parent" | "weekly";
 export default function Home() {
   const [stage, setStage] = useState<Stage>("start");
   const { history, save, status, download, erase, eraseError } = useProgress();
@@ -123,6 +120,11 @@ export default function Home() {
   const main = useRef<HTMLElement>(null);
   const { focus, path, marks, observation, outcome } = snapshot(history);
   const copy = reports[locale];
+  const dashboard =
+    stage === "start" ||
+    stage === "profile" ||
+    stage === "homework" ||
+    stage === "round";
   const start = stage === "start";
   const parent = stage === "parent" || stage === "weekly";
   const t = labels[parent ? locale : "en-AU"];
@@ -167,7 +169,9 @@ export default function Home() {
         <h2>How it works</h2>
         <ol className="list-decimal pl-5 space-y-3 my-5">
           <li>
-            Try three questions on your own. You can choose “I’m not sure”.
+            Set up your profile and try the starting check. Choose daily
+            practice or a topic on the map. For the percentages lesson, try
+            three questions on your own. You can choose “I’m not sure”.
           </li>
           <li>See a worked example based on your answers.</li>
           <li>
@@ -186,61 +190,26 @@ export default function Home() {
         <main
           tabIndex={-1}
           ref={main}
-          className={start ? "welcome" : ""}
+          className={start ? "dashboard" : ""}
           lang={parent ? locale : "en-AU"}
         >
-          {start && (
-            <>
-              <div className="intro">
-                <div className="badge">
-                  <GraduationCap size={19} /> Years 7–8 <b>·</b> Maths
-                </div>
-                <h1>
-                  Percentages
-                  <br />
-                  <span>in practice</span>
-                </h1>
-                <p>
-                  {resume
-                    ? "Pick up where you left off. " +
-                      count +
-                      " of 4 questions submitted."
-                    : delayed
-                      ? "Start with a question from an earlier lesson to see what you remember."
-                      : "Explore discounts and sale prices with three quick questions and a personalised challenge."}
-                </p>
-                <div className="facts">
-                  <span>
-                    <Clock3 />5 min
-                  </span>
-                  <span>
-                    <ClipboardList />3 questions + 1 check
-                  </span>
-                </div>
-                <div className="start-buttons">
-                  <button
-                    disabled={!ready}
-                    className="primary"
-                    onClick={launch}
-                  >
-                    {resume ? "Resume lesson" : "Start lesson"} <ArrowRight />
-                  </button>
-                  <button
-                    className="report-link"
-                    disabled={!ready}
-                    onClick={() => setStage("weekly")}
-                  >
-                    <ClipboardList size={18} />
-                    Weekly report
-                  </button>
-                </div>
-              </div>
-              <div className="art">
-                <Buddy />
-              </div>
-            </>
+          {dashboard && (
+            <Dashboard
+              key={stage}
+              view={stage}
+              go={setStage}
+              h={history}
+              save={save}
+              home={reset}
+              ready={ready}
+              lesson={launch}
+              report={() => setStage("weekly")}
+              resume={resume}
+              delayed={delayed}
+              count={count}
+            />
           )}
-          {!start && !parent && (
+          {!dashboard && !parent && (
             <div className="progress">
               <span>
                 {stage === "quiz"
@@ -371,7 +340,7 @@ export default function Home() {
             </>
           )}
         </main>
-        {!start && !parent && stage !== "result" && (
+        {!dashboard && !parent && stage !== "result" && (
           <button className="mt-5" onClick={reset}>
             Pause lesson
           </button>
