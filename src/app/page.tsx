@@ -11,9 +11,19 @@ import {
   ClipboardList,
   GraduationCap,
 } from "lucide-react";
-import { quiz, type Item } from "../content/items";
+import { type Item } from "../content/items";
 import { reports, observations } from "../content/report";
-import { review, type Response } from "../learning/lesson";
+import { type Response } from "../learning/lesson";
+import {
+  begin,
+  record,
+  replaceLast,
+  snapshot,
+  sydneyDate,
+  due,
+} from "../learning/practice";
+import { useProgress } from "./useProgress";
+import { Weekly, Languages, labels } from "./Weekly";
 import Buddy from "./Buddy";
 
 function Question({
@@ -97,30 +107,40 @@ function Question({
   );
 }
 
-type Stage = "start" | "quiz" | "example" | "check" | "result" | "parent";
+type Stage =
+  "start" | "quiz" | "example" | "check" | "result" | "parent" | "weekly";
 export default function Home() {
   const [stage, setStage] = useState<Stage>("start");
-  const [answers, setAnswers] = useState<Response[]>([]);
+  const { history, save, status, download, erase, eraseError } = useProgress();
+  const session = history.sessions.at(-1);
+  const count = session?.attempts.length ?? 0;
+  const resume = !!session && count < 4;
+  const ready = status !== "loading";
+  const delayed = ready && !resume && due(history, sydneyDate()) !== undefined;
+
   const [locale, setLocale] = useState<keyof typeof reports>("zh-Hans");
   const dialog = useRef<HTMLDialogElement>(null);
   const main = useRef<HTMLElement>(null);
-  const { focus, path, marks, observation, outcome } = review(answers);
+  const { focus, path, marks, observation, outcome } = snapshot(history);
   const copy = reports[locale];
   const start = stage === "start";
-  const parent = stage === "parent";
+  const parent = stage === "parent" || stage === "weekly";
+  const t = labels[parent ? locale : "en-AU"];
   useEffect(() => {
     if (!start) main.current?.focus();
     window.scrollTo(0, 0);
-  }, [stage, answers, start]);
+  }, [stage, count, start]);
   function reset() {
-    setAnswers([]);
     setStage("start");
-    setLocale("zh-Hans");
+  }
+  function launch() {
+    save(begin(history, sydneyDate()));
+    setStage(count === 3 ? (session?.checking ? "check" : "example") : "quiz");
   }
   function submit(value: Response) {
-    setAnswers([...answers, value]);
+    save(record(history, value, sydneyDate()));
     if (stage === "check") setStage("result");
-    else if (answers.length === 2) setStage("example");
+    else if (count === 2) setStage("example");
   }
   return (
     <div className="shell">
@@ -155,9 +175,14 @@ export default function Home() {
             device.
           </li>
         </ol>
-        <p>Refreshing clears your answers.</p>
+        <p>{labels["en-AU"].privacy}</p>
       </dialog>
       <div className="centre">
+        {status === "temporary" && (
+          <div className="warning" role="alert">
+            {t.temporary} {eraseError && t.failed}
+          </div>
+        )}
         <main
           tabIndex={-1}
           ref={main}
@@ -176,8 +201,13 @@ export default function Home() {
                   <span>in practice</span>
                 </h1>
                 <p>
-                  Explore discounts and sale prices with three quick questions
-                  and a personalised challenge.
+                  {resume
+                    ? "Pick up where you left off. " +
+                      count +
+                      " of 4 questions submitted."
+                    : delayed
+                      ? "Start with a question from an earlier lesson to see what you remember."
+                      : "Explore discounts and sale prices with three quick questions and a personalised challenge."}
                 </p>
                 <div className="facts">
                   <span>
@@ -187,9 +217,23 @@ export default function Home() {
                     <ClipboardList />3 questions + 1 check
                   </span>
                 </div>
-                <button className="primary" onClick={() => setStage("quiz")}>
-                  Start lesson <ArrowRight />
-                </button>
+                <div className="start-buttons">
+                  <button
+                    disabled={!ready}
+                    className="primary"
+                    onClick={launch}
+                  >
+                    {resume ? "Resume lesson" : "Start lesson"} <ArrowRight />
+                  </button>
+                  <button
+                    className="report-link"
+                    disabled={!ready}
+                    onClick={() => setStage("weekly")}
+                  >
+                    <ClipboardList size={18} />
+                    Weekly report
+                  </button>
+                </div>
               </div>
               <div className="art">
                 <Buddy />
@@ -200,7 +244,7 @@ export default function Home() {
             <div className="progress">
               <span>
                 {stage === "quiz"
-                  ? "Question " + (answers.length + 1) + " of 3"
+                  ? "Question " + (count + 1) + " of 3"
                   : stage === "example"
                     ? "Worked example"
                     : stage === "check"
@@ -213,11 +257,7 @@ export default function Home() {
                     key={i}
                     className={
                       i <=
-                      (stage === "quiz"
-                        ? answers.length
-                        : stage === "example"
-                          ? 3
-                          : 4)
+                      (stage === "quiz" ? count : stage === "example" ? 3 : 4)
                         ? "on"
                         : ""
                     }
@@ -226,10 +266,13 @@ export default function Home() {
               </div>
             </div>
           )}
+          {stage === "quiz" && session?.current.mode === "delayed" && (
+            <div className="badge mb-4">Memory check</div>
+          )}
           {(stage === "quiz" || stage === "check") && (
             <Question
-              key={answers.length}
-              item={stage === "quiz" ? quiz[answers.length] : path.check}
+              key={count}
+              item={session!.current.item}
               submit={submit}
             />
           )}
@@ -245,7 +288,13 @@ export default function Home() {
                 </div>
                 <figcaption>{path.bar}</figcaption>
               </figure>
-              <button className="primary" onClick={() => setStage("check")}>
+              <button
+                className="primary"
+                onClick={() => {
+                  save(replaceLast(history, { ...session!, checking: true }));
+                  setStage("check");
+                }}
+              >
                 Try a fresh question <ArrowRight />
               </button>
             </>
@@ -273,29 +322,27 @@ export default function Home() {
               </div>
             </>
           )}
-          {parent && (
+          {parent && <Languages locale={locale} choose={setLocale} />}
+          {stage === "weekly" && (
+            <Weekly
+              history={history}
+              locale={locale}
+              home={reset}
+              download={download}
+              erase={() => {
+                erase();
+                reset();
+              }}
+            />
+          )}
+          {stage === "parent" && (
             <>
-              <div className="flex flex-wrap gap-2">
-                {(Object.keys(reports) as (keyof typeof reports)[]).map(
-                  (l, i) => (
-                    <button
-                      className="choice"
-                      aria-pressed={locale === l}
-                      lang={l}
-                      key={l}
-                      onClick={() => setLocale(l)}
-                    >
-                      {["简体中文", "繁體中文", "English"][i]}
-                    </button>
-                  ),
-                )}
-              </div>
               <h1 className="mt-6">{copy.title}</h1>
               <dl>
                 {[
                   [
                     copy.strength,
-                    copy.skills
+                    [...copy.skills, copy.stretch]
                       .filter((_, i) => marks[i])
                       .join(locale === "en-AU" ? " · " : "、") || copy.none,
                   ],
@@ -318,18 +365,24 @@ export default function Home() {
                 <button className="primary" onClick={() => setStage("result")}>
                   {copy.back}
                 </button>
+                <button onClick={() => setStage("weekly")}>{t.title}</button>
                 <button onClick={reset}>{copy.reset}</button>
               </div>
             </>
           )}
         </main>
-        <footer>
+        {!start && !parent && stage !== "result" && (
+          <button className="mt-5" onClick={reset}>
+            Pause lesson
+          </button>
+        )}
+        <footer lang={parent ? locale : "en-AU"}>
           <ShieldCheck size={17} />
-          {parent && locale !== "en-AU"
-            ? locale === "zh-Hans"
-              ? "仅在本页保留答案，刷新后清除。"
-              : "僅在本頁保留答案，重新整理後清除。"
-            : "Answers stay on this page. Refreshing clears them."}
+          {status === "temporary"
+            ? t.temporary
+            : start
+              ? "Saved on this browser only. Anyone using this profile can see progress."
+              : t.saved}
         </footer>
       </div>
     </div>

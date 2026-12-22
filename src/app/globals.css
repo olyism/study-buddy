@@ -370,3 +370,94 @@ dt {
     width: 35%;
   }
 }
+.start-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.report-link {
+  color: #5130b1;
+  font-size: 16px;
+  padding-inline: 8px;
+}
+.warning {
+  width: min(100%, 710px);
+  background: #fff0bc;
+  border: var(--line);
+  padding: 12px 16px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+.weekly h1 {
+  margin: 24px 0 16px;
+}
+.weekline,
+.weekly small {
+  color: #605976;
+  font-size: 15px;
+  display: block;
+  margin: 12px 0;
+}
+.weekly h3,
+summary {
+  font-size: 19px;
+  font-weight: 850;
+}
+.metric {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e5defb;
+}
+.metric strong:last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.metric.total {
+  background: var(--mint);
+  border: var(--line);
+  border-radius: 15px;
+  padding: 12px 16px;
+  margin-bottom: 22px;
+  font-size: 19px;
+}
+.checks {
+  padding: 4px 14px;
+  border-radius: 14px;
+  background: #f1edff;
+  margin-top: 18px;
+}
+.checks .metric:last-child {
+  border: none;
+}
+.weekly details {
+  border-top: 1px solid #ddd5ef;
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.weekly summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+.weekly p {
+  font-size: 16px;
+  margin: 8px 0;
+}
+footer {
+  max-width: 550px;
+}
+footer svg {
+  flex: none;
+}
+@media (max-width: 760px) {
+  .start-buttons {
+    justify-content: center;
+    gap: 6px;
+  }
+  .weekly .metric {
+    font-size: 15px;
+  }
+}
