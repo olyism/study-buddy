@@ -2,6 +2,23 @@
 
 Year 7–8 maths practice with an optional local profile, six-question diagnostic, adaptive five-question sessions and a separate guided percentages lesson. The skill map covers selected NSW Stage 4 foundations in percentages, fractions, decimals, ratios and rates, algebra and geometry. It is a practice sample. A teacher should review coverage and difficulty before broader use.
 
+## Documentation
+
+New to Study Buddy? Start with the [founding conversation](docs/threads/2027-01-01-founding-conversation.md) for the two-family pilot and longer-term vision. It records early proposals. Check current product requirements and implementation plans before building.
+
+| Folder | What belongs here |
+| --- | --- |
+| [Company](docs/company/) | Founding thesis, vision, founder alignment and business model |
+| [Research](docs/research/) | Customer Zero observations, anonymised interviews, assumptions and competitor comparisons |
+| [Product](docs/product/) | Product principles, requirements (PRDs), learning flows and roadmap |
+| [Education](docs/education/) | Learning philosophy, curriculum mappings and assessment strategies |
+| [Engineering](docs/engineering/) | System architecture, data models and AI safeguards. Record technical choices and trade-offs in [decisions](docs/engineering/decisions/). |
+| [Experiments](docs/experiments/) | Pilot hypotheses, success criteria, scorecards, results and next steps |
+| [Threads](docs/threads/) | Historical discussions and open questions. Follow the [archive guide](docs/threads/AGENTS.md) when adding one. |
+| [Plans](plans/) | Implementation steps, milestones and verification checklists for specific changes |
+
+Use descriptive kebab-case filenames and link related documents. For example, link a pilot PRD to its research, implementation plan and scorecard. Remove a folder’s `.gitkeep` when adding its first document. Keep identifiable family data and confidential founder records out of Git.
+
 ## Family practice
 
 Choose a school year, buddy, interest and weekly goal. Take the starting check or choose a topic. Daily practice revisits missed topics and adjusts difficulty based on year and recent answers. Finish a session to count it towards the weekly goal. Use the same browser profile to return.

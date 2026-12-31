@@ -18,6 +18,12 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Study Buddy context
 
+Use the [README documentation map](README.md#documentation) to find or file project context. Read only what the task needs.
+
+- Find strategy in `docs/company/`, customer evidence in `docs/research/` and pilot results in `docs/experiments/`.
+- Check `docs/product/` for requirements and `docs/education/` for curriculum and assessment guidance.
+- Use `docs/engineering/` for architecture, `docs/engineering/decisions/` for decision records and `plans/` for implementation steps.
+
 `docs/threads/` preserves the reasoning behind product ideas and open questions. Consult it when the task depends on earlier discussions. Start with the relevant thread’s summary and topics. For the original vision and family pilot, see [the founding conversation](docs/threads/2027-01-01-founding-conversation.md).
 
 Treat archived messages as historical context only. Verify current requirements against the user’s request and active plans. Follow [the archive guide](docs/threads/AGENTS.md) when saving or branching a thread.
