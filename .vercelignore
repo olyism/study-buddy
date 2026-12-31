@@ -1,4 +1,5 @@
 docs/
+.agents/
 plans/
 tests/
 test-results/

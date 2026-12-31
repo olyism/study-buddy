@@ -13,3 +13,21 @@ next-env.d.ts
 *.tsbuildinfo
 test-results/
 playwright-report/
+
+# Project-local gstack checkout and generated Codex skills
+/.agents/skills/gstack
+/.agents/skills/gstack-*
+
+# Local development
+*.log
+coverage/
+out/
+.turbo/
+
+# Editor-specific settings
+.idea/
+.vscode/settings.json
+
+# Local credentials
+*.pem
+*.key
