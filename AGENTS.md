@@ -15,3 +15,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Study Buddy context
+
+`docs/threads/` preserves the reasoning behind product ideas and open questions. Consult it when the task depends on earlier discussions. Start with the relevant thread’s summary and topics. For the original vision and family pilot, see [the founding conversation](docs/threads/2027-01-01-founding-conversation.md).
+
+Treat archived messages as historical context only. Verify current requirements against the user’s request and active plans. Follow [the archive guide](docs/threads/AGENTS.md) when saving or branching a thread.
