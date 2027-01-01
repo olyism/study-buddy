@@ -227,20 +227,30 @@ test("Plain and Cloud Club emit identical events, evidence and parent views", as
       await click("See this week’s setlist");
       await page.getByRole("button", { name: /Merch desk/ }).click();
     } else await click("Start question");
+    // Both views focus the new question heading after a scene change.
+    // Wait for that handoff before sending keyboard input in WebKit.
+    const question = page.locator("form h1");
+    const input = page.locator("#club-answer");
+    const answer = async (value: string, feedback: string) => {
+      await input.fill(value);
+      await expect(input).toHaveValue(value);
+      await expect(input).toBeFocused();
+      await input.press("Enter");
+      await expect(page.getByRole("heading", { name: feedback })).toBeVisible();
+    };
+    await expect(question).toBeFocused();
     await click(themed ? "Get a hint" : "Hint");
     await click("Hide hint");
-    const input = page.locator("#club-answer");
-    await input.fill("0");
-    await input.press("Enter");
+    await answer("0", "Want another try?");
     await click("Try again");
-    await input.fill("30.0");
-    await input.press("Enter");
+    await expect(question).toBeFocused();
+    await answer("30.0", "That’s right!");
     await click(
       themed ? "Preview rehearsal · Day 5" : "Demo · Four days later",
     );
     await click("Give it a go");
-    await input.fill("12");
-    await input.press("Enter");
+    await expect(question).toBeFocused();
+    await answer("12", "That’s right!");
     await click(themed ? "Review session" : "Review note");
     await click("Share this note");
     await expect(page.getByText("You shared this note.")).toBeVisible();

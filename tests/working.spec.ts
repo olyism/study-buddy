@@ -91,8 +91,13 @@ test("draw, edit, save, resume and erase local working", async ({
   await expect(star).toBeVisible();
   await expect(strokes).toHaveCount(1);
   await click("Back to answer");
+  // Closing the board restores focus on the next animation frame.
+  await expect(button(page, "Working out")).toBeFocused();
   await page.getByRole("textbox").fill("14");
   await click("Continue");
+  await expect(
+    page.getByText("Question 2 of 3", { exact: true }),
+  ).toBeVisible();
   await click("Working out");
   await expect(strokes).toHaveCount(0);
   await click("Back to answer");
