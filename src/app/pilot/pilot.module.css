@@ -301,3 +301,29 @@
     }
   }
 }
+.shell[data-writing="true"] {
+  padding: 12px 2vw;
+}
+.shell[data-writing="true"] .center {
+  max-width: none;
+  width: 100%;
+  padding: 12px 0;
+}
+.shell[data-writing="true"] .strip {
+  margin-bottom: 12px;
+}
+.shell[data-writing="true"] form {
+  min-height: calc(100dvh - 210px);
+}
+.flow > button {
+  margin: 18px 12px 0 0;
+}
+.flow > .primary {
+  background: var(--purple);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 24px;
+}
+.flow [role="group"] {
+  margin: 16px 0;
+}

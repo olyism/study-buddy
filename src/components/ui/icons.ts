@@ -15,3 +15,12 @@ export {
   UserGroupIcon as Family,
   XMarkIcon as X,
 } from "@heroicons/react/24/outline";
+export {
+  HomeIcon as Home,
+  TicketIcon as Ticket,
+  RectangleStackIcon as Collection,
+  ArrowPathIcon as Rotate,
+  MusicalNoteIcon as Music,
+  SparklesIcon as Sparkles,
+  ArrowUturnLeftIcon as Undo,
+} from "@heroicons/react/24/outline";

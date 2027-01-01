@@ -1,0 +1,736 @@
+.club {
+  --avatar: url(/cloud-club/mint.png);
+  --backdrop: url(/cloud-club/sky.webp);
+  --green: #105645;
+  --sage: #d1f6e2;
+  --ink: #103d38;
+  --purple: var(--green);
+  position: relative;
+  isolation: isolate;
+  background: #baf3e4;
+  color: var(--ink);
+  min-height: 100svh;
+  padding: 0 22px 20px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  font:
+    650 17px/1.45 "Nunito Variable",
+    sans-serif;
+}
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 46% 58% at 71% 49%, #f6fff076, transparent),
+    url(/cloud-club/sky.webp) center/100% 100% no-repeat;
+}
+.sky span {
+  position: absolute;
+  line-height: 1;
+  color: white;
+  text-shadow: 0 0 12px #fff;
+  font-size: clamp(20px, 2.2vw, 36px);
+}
+.sky span:nth-child(1) {
+  top: 34%;
+  left: 12%;
+}
+.sky span:nth-child(2) {
+  top: 62%;
+  left: 42%;
+  font-size: 18px;
+}
+.sky span:nth-child(3) {
+  top: 16%;
+  right: 15%;
+}
+.sky span:nth-child(4) {
+  top: 77%;
+  right: 6%;
+  font-size: 20px;
+}
+.club :focus-visible {
+  outline: 3px solid #5839c3;
+  outline-offset: 3px;
+}
+.club h1:focus {
+  outline: none;
+}
+.club button {
+  cursor: pointer;
+}
+.club button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.club p {
+  font-size: 18px;
+  color: #234f48;
+  line-height: 1.52;
+}
+.club h1 {
+  font-size: clamp(32px, 4.1vw, 52px);
+  letter-spacing: -0.055em;
+  margin: 8px 0 18px;
+  line-height: 1.04;
+}
+.top,
+.layout {
+  width: min(100%, 1060px);
+}
+.top,
+.top > span,
+.nav {
+  display: flex;
+  align-items: center;
+}
+.top {
+  justify-content: space-between;
+  width: min(95%, 1400px);
+  padding: 20px 4px;
+  margin-bottom: auto;
+  min-height: 78px;
+}
+.top > span {
+  font-size: 23px;
+  font-weight: 1000;
+  letter-spacing: -1px;
+  gap: 6px;
+}
+.top small,
+.notice {
+  font-size: 13px;
+  color: #1b4842;
+  text-shadow: 0 1px 4px white;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(390px, 1fr);
+  align-items: start;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+}
+.poster,
+.pass,
+.art {
+  background: #a3f4d9 url(/cloud-club/sky.webp) center/cover;
+}
+.stage {
+  height: clamp(500px, 71svh, 720px);
+  position: sticky;
+  top: clamp(12px, 50svh - 250px, 14svh);
+  isolation: isolate;
+}
+.logo,
+.poster h1,
+.binder button.art {
+  font:
+    1000 italic clamp(72px, 8vw, 105px)/1 "Nunito Variable",
+    sans-serif;
+  letter-spacing: -0.105em;
+  color: white;
+  text-shadow:
+    0 3px 0 #88e0c5,
+    0 5px 0 #357a77,
+    0 10px 19px #24545f38;
+}
+.logo {
+  color: #11645a;
+  text-shadow:
+    -2px -2px white,
+    2px -2px white,
+    2px 2px white,
+    -2px 2px white,
+    0 5px 0 #69bfa8,
+    0 9px 19px #24545f38;
+  font-size: clamp(68px, min(8vw, 12svh), 105px);
+  position: absolute;
+  top: 4%;
+  width: 100%;
+  text-align: center;
+  transform: rotate(-7deg);
+}
+.logo span {
+  font-size: 0.38em;
+  vertical-align: top;
+}
+.figure,
+.stage .still {
+  position: absolute;
+  inset: 21% 0 3%;
+  filter: drop-shadow(0 11px 7px #15575132);
+}
+.figure:before {
+  content: "";
+  position: absolute;
+  bottom: 1%;
+  left: 32%;
+  width: 36%;
+  height: 4%;
+  background: #19786c33;
+  border-radius: 50%;
+  filter: blur(5px);
+}
+.model,
+.still,
+.photo {
+  background: url(/cloud-club/mint.png) no-repeat center/contain;
+}
+.model {
+  position: absolute;
+  inset: 0;
+}
+.model[data-ready="true"] {
+  background: none;
+}
+.model canvas {
+  width: 100%;
+  height: 100%;
+}
+.club .spin {
+  position: absolute;
+  right: 13%;
+  bottom: 1%;
+  width: 46px;
+  padding: 0;
+  background: #fff9;
+  border: 1px solid white;
+  border-radius: 50%;
+}
+.signature {
+  position: absolute;
+  bottom: 6%;
+  left: 13%;
+  font: 700 12px monospace;
+  letter-spacing: 0.07em;
+  transform: rotate(-6deg);
+  padding: 5px 10px;
+  background: #ffffffbd;
+  border-radius: 6px;
+}
+.panel {
+  align-self: center;
+  min-width: 0;
+  padding: clamp(28px, 3.4vw, 46px);
+  border-radius: 36px;
+  background: #f8fffcf2;
+}
+.panel,
+.nav {
+  border: 1px solid #ffffffef;
+  box-shadow:
+    inset 0 1px 1px #fff,
+    inset 0 -1px 1px #ffffff70,
+    0 16px 48px #15565214,
+    0 3px 10px #15565208;
+}
+@supports (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .panel,
+  .club .nav {
+    background: linear-gradient(130deg, #ffffffc4, #ffffff80 55%, #f7fffdb0);
+    -webkit-backdrop-filter: blur(19px) saturate(120%);
+    backdrop-filter: blur(19px) saturate(120%);
+  }
+  .club[data-page="Session"] .panel,
+  .club[data-page="Encore"] .panel {
+    background: linear-gradient(135deg, #ffffffe0, #ffffffb8);
+  }
+}
+.club[data-page="Home"] h1 {
+  font-size: clamp(54px, 6.1vw, 80px);
+  letter-spacing: -0.065em;
+  line-height: 0.96;
+  text-wrap: balance;
+  margin: 14px 0 20px;
+}
+.panel fieldset {
+  margin: 0;
+  min-width: 0;
+}
+.kicker,
+.notice {
+  display: block;
+  font-weight: 800;
+}
+.kicker {
+  font-size: 14px;
+  letter-spacing: 0.09em;
+  color: var(--green);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.club .primary,
+.club .text {
+  width: 100%;
+  border-radius: 99px;
+}
+.club .primary {
+  margin-top: 22px;
+  background: var(--green);
+  color: white;
+  min-height: 54px;
+  font-size: 18px;
+  box-shadow: 0 4px 0 #083d32;
+}
+.club .primary:hover {
+  background: #197461;
+}
+.club .text {
+  margin-top: 10px;
+  font-size: 16px;
+}
+.club
+  button:not([data-ui]):hover:not(.primary):not(.ticket):not(.art):not(
+    [aria-current]
+  ) {
+  background-color: #def6ed;
+}
+.nav {
+  margin: 24px auto 14px;
+  background: #fffe;
+  padding: 6px;
+  gap: 5px;
+  border-radius: 40px;
+}
+.nav button {
+  border-radius: 28px;
+  font-size: 15px;
+  padding: 10px 19px;
+}
+.nav button[aria-current] {
+  background: var(--green);
+  color: white;
+}
+.notice {
+  margin-bottom: auto;
+}
+.club .ticket {
+  width: 100%;
+  justify-content: start;
+  margin: 12px 0;
+  min-height: 88px;
+  border: 1px solid #86cebd;
+  background: linear-gradient(115deg, #d3f8ec, #bceae5);
+  font-size: 22px;
+  mask:
+    radial-gradient(8px at 0 50%, transparent 95%, black) left/51% 100%
+      no-repeat,
+    radial-gradient(8px at 100% 50%, transparent 95%, black) right/51% 100%
+      no-repeat;
+}
+.ticket b {
+  border-right: 2px dashed #20444c55;
+  padding: 8px 13px 8px 4px;
+  font: italic 900 22px "Nunito Variable";
+}
+.ticket svg {
+  margin-left: auto;
+}
+.club .ticket:nth-of-type(2) {
+  background: linear-gradient(120deg, #e2ddff, #f8eeff);
+  border-color: #bdb7e3;
+}
+.club .ticket:nth-of-type(3) {
+  background: linear-gradient(120deg, #ffebcb, #fff6e8);
+  border-color: #efd2a5;
+}
+.ticket:enabled:hover {
+  transform: rotate(-1deg);
+}
+.ticket:focus-visible {
+  box-shadow: inset 0 0 0 4px #5839c3;
+}
+.pass {
+  width: 174px;
+  aspect-ratio: 0.75;
+  position: relative;
+  padding: 9px;
+  border: 5px solid #fff8;
+  outline: 2px solid #a2b9ce;
+  border-radius: 16px;
+  text-align: center;
+  margin: 24px auto;
+  transform: rotate(5deg);
+  box-shadow: 3px 9px 13px #2a4d6140;
+  container-type: inline-size;
+}
+.photo {
+  height: 71%;
+  background-size: 78%;
+  background-position: center 3%;
+}
+.pass b {
+  letter-spacing: 0.18em;
+  display: block;
+  font-size: 14cqw;
+  background: #fff9;
+}
+.barcode {
+  width: 60%;
+  height: 6%;
+  margin: 4% auto;
+  background: repeating-linear-gradient(
+    90deg,
+    #234342 0 1px,
+    transparent 1px 4px,
+    #234342 4px 7px,
+    transparent 7px 8px
+  );
+}
+.charm {
+  position: absolute;
+  right: -12%;
+  top: 18%;
+  font-size: 30cqw;
+  color: #ffeaa9;
+  text-shadow:
+    0 0 2px #66491a,
+    0 3px 2px #b38753;
+  transform: rotate(12deg);
+}
+.panel [role="radiogroup"] {
+  justify-content: center;
+  gap: 6px;
+}
+.panel [role="radio"] {
+  padding: 8px 11px;
+}
+.cue {
+  background: #def7ef;
+  border-radius: 16px;
+  padding: 15px;
+  margin: 15px 0;
+}
+.binder {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: linear-gradient(130deg, #dddafe, #d4f9ec, #dddafe);
+  border-radius: 20px;
+  padding: 12px;
+  gap: 10px;
+}
+.binder > button,
+.binder > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: #ffffffad;
+  border-radius: 10px;
+  border: 2px solid white;
+  aspect-ratio: 0.89;
+  font-weight: 900;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 1px 3px 4px #4a426b24;
+}
+.binder .pass {
+  width: 54%;
+  padding: 4px;
+  margin: 0;
+}
+.binder button.art {
+  font-size: 30px;
+  text-shadow: 0 1px 4px #17574d;
+}
+.art small {
+  font: 800 13px "Nunito Variable";
+  letter-spacing: normal;
+  color: #0e4744;
+  text-shadow: none;
+  background: #fffc;
+  padding: 4px;
+  border-radius: 8px;
+}
+.binder > div span {
+  font-size: 40px;
+  color: #147566;
+}
+.poster {
+  border: 7px solid white;
+  box-shadow: 0 7px 24px #31446621;
+  text-align: center;
+  padding: 12px;
+  border-radius: 8px;
+  transform: rotate(-2deg);
+}
+.poster h1 {
+  font-size: 62px;
+  margin: 0;
+}
+.poster .still {
+  height: clamp(230px, 36vh, 360px);
+}
+.poster strong,
+.poster small {
+  display: block;
+  background: #ffffffad;
+}
+.poster strong {
+  font-size: 24px;
+}
+@media (max-width: 760px) {
+  .club {
+    padding: 0 12px 16px;
+  }
+  .top,
+  .layout {
+    width: min(100%, 480px);
+  }
+  .top {
+    min-height: 58px;
+    padding: 6px 2px;
+  }
+  .top > span {
+    font-size: 20px;
+  }
+  .layout {
+    display: block;
+  }
+  .sky {
+    background: linear-gradient(180deg, #abf4e3, #d6fbec 65%, #eeeaff);
+  }
+  .sky::before,
+  .sky::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: min(120vw, 70svh);
+    background: url(/cloud-club/sky.webp) center/cover;
+    mask-image: linear-gradient(black 72%, transparent);
+  }
+  .sky::after {
+    inset: auto 0 0;
+    background-position: bottom;
+    height: 32svh;
+    mask-image: linear-gradient(transparent, black 85%);
+  }
+  .sky span:nth-child(2) {
+    left: 81%;
+    top: 32%;
+  }
+  .stage {
+    position: relative;
+    top: auto;
+    display: none;
+  }
+  .stage[data-large="true"] {
+    display: block;
+    min-height: 0;
+    height: clamp(260px, 41svh, 460px);
+  }
+  .logo {
+    font-size: clamp(47px, 7.6svh, 70px);
+    top: 3%;
+  }
+  .club .spin {
+    right: 5%;
+  }
+  .signature {
+    left: 5%;
+    font-size: 10px;
+  }
+  .panel {
+    padding: 22px 18px;
+    border-radius: 26px;
+  }
+  .club[data-page="Home"] .panel {
+    text-align: center;
+    padding: 18px 20px 12px;
+  }
+  .club[data-page="Home"] h1 {
+    font-size: clamp(32px, 10vw, 48px);
+    margin: 8px 0 12px;
+  }
+  .club[data-page="Home"] .text {
+    margin-top: 5px;
+  }
+  .panel h1:not(.poster h1) {
+    margin: 6px 0 12px;
+  }
+  .panel p {
+    font-size: 16px;
+  }
+  .panel .primary {
+    margin-top: 16px;
+    min-height: 48px;
+  }
+  .nav {
+    margin: 14px auto 10px;
+    gap: 0;
+    padding: 4px;
+  }
+  .nav button {
+    font-size: 13px;
+    gap: 4px;
+    padding: 9px;
+  }
+  .nav svg {
+    width: 18px;
+  }
+  .kicker {
+    margin: 0;
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .nav button {
+    flex-direction: column;
+    padding: 6px 12px;
+  }
+}
+
+@keyframes glint {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0.3;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .club:where(:not([data-page="Session"]):not([data-page="Encore"])) .sky span {
+    animation: glint 4.8s ease-in-out infinite;
+  }
+  .club .sky span:nth-child(2) {
+    animation-delay: -1.3s;
+  }
+  .club .sky span:nth-child(3) {
+    animation-delay: -3.2s;
+  }
+  .club .sky span:nth-child(4) {
+    animation-delay: -2.4s;
+  }
+  .club[data-page="Home"] .logo span {
+    display: inline-block;
+    animation: glint 3.8s ease-in-out infinite;
+  }
+  .club[data-page="Home"] .signature {
+    rotate: -6deg;
+    animation: drift 3.2s ease-in-out infinite alternate;
+    transform: none;
+  }
+  .panel h1:not(.poster h1),
+  .ticket,
+  .binder,
+  .cue {
+    animation: arrive 0.32s ease-out backwards;
+  }
+  .ticket:nth-of-type(2) {
+    animation-delay: 0.06s;
+  }
+  .ticket:nth-of-type(3) {
+    animation-delay: 0.12s;
+  }
+  .ticket,
+  .primary,
+  .binder button {
+    transition: transform 0.2s ease;
+  }
+  .club .primary:active {
+    transform: translateY(2px);
+  }
+  .binder button:hover {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .club[data-page] .panel,
+  .club .nav {
+    background: #f8fffc;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .club button {
+    transition: none;
+  }
+}
+
+/* The exercise owns the viewport. Let it grow for small screens and zoom. */
+.club[data-exercise="true"] {
+  --gutter: clamp(12px, 2vw, 32px);
+  padding: 0 var(--gutter) var(--gutter);
+  min-height: 100dvh;
+}
+.club[data-exercise="true"] .sky {
+  opacity: 0.62;
+}
+.club[data-exercise="true"] .top {
+  width: 100%;
+  padding: 6px 0;
+  min-height: 58px;
+  margin: 0;
+}
+.club[data-exercise="true"] .layout {
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+}
+.club[data-exercise="true"] .panel {
+  flex: 1;
+  align-self: stretch;
+  padding: clamp(18px, 2.5vw, 38px);
+  border-radius: 28px;
+}
+.club[data-exercise="true"]
+  :is(.panel, fieldset, fieldset > div:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+}
+.club[data-exercise="true"] :is(fieldset, fieldset > div:not([hidden])) {
+  flex: 1;
+}
+@media (max-width: 760px) {
+  .club[data-exercise="true"] {
+    --gutter: 8px;
+  }
+  .club[data-exercise="true"] .panel {
+    padding: 18px 15px;
+    border-radius: 22px;
+  }
+  .club[data-exercise="true"] .top {
+    min-height: 50px;
+    padding: 2px 0;
+  }
+}
+.club .decline {
+  text-decoration: underline;
+  padding: 0;
+  min-height: 0;
+  display: inline;
+  font: inherit;
+  font-weight: 900;
+  line-height: inherit;
+}

@@ -1,0 +1,95 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`freezes every released item and validates the requested parts independently 1`] = `
+{
+  "all": [
+    {
+      "heading": "The merch desk",
+      "hint": "What does 42 count?",
+      "id": "badges@1",
+      "key": 30,
+      "label": "Tour badges",
+      "noun": "badge",
+      "parts": [
+        2,
+        5,
+      ],
+      "question": "There are 42 tour badges in total. The ratio of red to blue badges is 2 to 5.",
+      "shares": "2 red shares + 5 blue shares",
+      "target": 1,
+      "title": "How many are blue?",
+      "total": 42,
+      "unit": "blue badges",
+      "working": "Seven equal shares of 6 badges give 5 × 6 = 30 blue badges.",
+    },
+    {
+      "heading": "Dance rehearsal",
+      "hint": "Which activities are included in the 32 minutes?",
+      "id": "rehearsal@1",
+      "key": 12,
+      "label": "Rehearsal",
+      "noun": "rehearsal",
+      "parts": [
+        3,
+        5,
+      ],
+      "question": "You have 32 minutes for rehearsal. The ratio of warm-up time to practice time is 3 to 5.",
+      "shares": "3 warm-up shares + 5 practice shares",
+      "target": 0,
+      "title": "How long is warm-up?",
+      "total": 32,
+      "unit": "minutes",
+      "working": "Eight equal shares of 4 minutes give 3 × 4 = 12 minutes for warm-up.",
+    },
+    {
+      "ask": "How many are mint?",
+      "id": "bonus-1@1",
+      "parts": [
+        5,
+        4,
+      ],
+      "question": "The crew has 36 lightsticks. The ratio of mint to silver is 5 to 4.",
+      "target": 0,
+      "title": "Lightstick check",
+      "total": 36,
+      "unit": "mint lightsticks",
+    },
+    {
+      "ask": "How many are group shots?",
+      "id": "bonus-2@1",
+      "parts": [
+        3,
+        4,
+      ],
+      "question": "Mint packs 56 photocards. The ratio of solo shots to group shots is 3 to 4.",
+      "target": 1,
+      "title": "The photo booth",
+      "total": 56,
+      "unit": "group shots",
+    },
+    {
+      "ask": "How long is the dance section?",
+      "id": "bonus-3@1",
+      "parts": [
+        5,
+        3,
+        1,
+      ],
+      "question": "A 45-minute set is split between singing, dancing and talking to fans in the ratio 5 to 3 to 1.",
+      "target": 1,
+      "title": "Curtain call",
+      "total": 45,
+      "unit": "minutes",
+    },
+  ],
+  "lesson": {
+    "id": "split-total@1",
+    "order": [
+      "badges",
+      "rehearsal",
+    ],
+    "policy": "recorded",
+    "skill": "math.ratio.split-total@1",
+  },
+}
+`;

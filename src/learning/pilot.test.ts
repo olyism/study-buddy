@@ -73,3 +73,46 @@ it("only translates approved details while sharing is active", () => {
   expect(JSON.stringify(translations)).not.toContain("12");
   expect(parentView(move(approved, "private")).translatedNotes).toBeUndefined();
 });
+
+it("freezes released v1 questions and the approved multilingual note", async () => {
+  const { tasks } = await import("./pilot");
+  const approved = run(...full, { plan: "Leave space" });
+  expect({
+    items: Object.values(tasks).map(
+      ({ id, title, question, hint, unit, working, key }) => ({
+        id,
+        title,
+        question,
+        hint,
+        unit,
+        working,
+        key,
+      }),
+    ),
+    attempts: approved.attempts,
+    notes: parentView(approved).translatedNotes,
+  }).toMatchSnapshot();
+});
+it("preserves partial work, pass and skips without inventing evidence", () => {
+  expect(run("choose", "hint")).toMatchObject({
+    scene: "question",
+    hint: true,
+    attempts: [],
+  });
+  for (const state of [
+    run("pass"),
+    run(...first.slice(0, -1), "pass"),
+    run(
+      "choose",
+      { answer: null },
+      "later",
+      "accept",
+      { answer: null },
+      "review",
+    ),
+  ]) {
+    expect(state.scene).toBe("done");
+    expect(parentView(state).note).toBeUndefined();
+    expect(move(state, "reset")).toEqual(start());
+  }
+});

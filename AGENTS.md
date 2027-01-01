@@ -56,3 +56,10 @@ Before adding or updating UI, consult the design system at `/design-system` and 
 - Verify identity, active membership and the role-specific permission on the server. Keep the parent projection limited to approved evidence. Never use a requested role or a client-provided household ID as authority.
 - Use disposable identities for tests. Never put credentials, codes, session cookies or identifiable family data in Git, screenshots, logs or thread archives. Keep administrative keys out of browser code.
 - Coordinate concurrent changes with the other developer. Inspect the working tree before editing, stage only your own changes and document any new environment variables or migrations. Verify both roles in separate browser contexts, including denial and revocation.
+
+## Learner worlds
+
+- Start from the shared learner screens. Worlds supply art, scoped styles, decorative components and translated story references. Keep scoring, consent, sessions, transport, storage and provider calls outside worlds. Give them only presentation data and narrowly scoped navigation callbacks.
+- Treat released item revisions and approved wording as immutable. Add a new revision and replay the previous one. Keep private practice out of family evidence. Preserve unsent answers and working across presentation and language changes. Clear them on completion, reset and loss of access.
+- For shared behaviour, exercise Plain and a themed view, compare evidence and check all three languages. Include an artwork-free example. Run `npm run check`, `npm run e2e` and `npm run audit:learner`. Use disposable data only. Do not upload traces containing codes or family data.
+- Coordinate shared contracts before editing. Request a second review for scoring, permissions and storage changes. Follow the [learner architecture plan](plans/learner-architecture-and-guardrails.md) before adding paired worlds or stored pack revisions.

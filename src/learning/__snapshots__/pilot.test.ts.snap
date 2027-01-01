@@ -1,0 +1,51 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`freezes released v1 questions and the approved multilingual note 1`] = `
+{
+  "attempts": [
+    {
+      "accessAids": "unknown",
+      "hint": true,
+      "initiation": "chosen",
+      "method": "unknown",
+      "response": 30,
+      "task": "badges",
+      "version": "badges@1",
+    },
+    {
+      "accessAids": "unknown",
+      "hint": false,
+      "initiation": "invited",
+      "method": "unknown",
+      "response": 12,
+      "task": "rehearsal",
+      "version": "rehearsal@1",
+    },
+  ],
+  "items": [
+    {
+      "hint": "What does 42 count?",
+      "id": "badges@1",
+      "key": 30,
+      "question": "There are 42 tour badges in total. The ratio of red to blue badges is 2 to 5.",
+      "title": "How many are blue?",
+      "unit": "blue badges",
+      "working": "Seven equal shares of 6 badges give 5 × 6 = 30 blue badges.",
+    },
+    {
+      "hint": "Which activities are included in the 32 minutes?",
+      "id": "rehearsal@1",
+      "key": 12,
+      "question": "You have 32 minutes for rehearsal. The ratio of warm-up time to practice time is 3 to 5.",
+      "title": "How long is warm-up?",
+      "unit": "minutes",
+      "working": "Eight equal shares of 4 minutes give 3 × 4 = 12 minutes for warm-up.",
+    },
+  ],
+  "notes": {
+    "en-AU": "They found 30 blue badges with a hint, then found 12 minutes without a hint four days later after an invitation. We haven’t seen how they worked it out. Let them try the next one first and stay nearby if they ask.",
+    "zh-Hans": "孩子看了提示，答对了，答案是 30 枚蓝色徽章。四天后，老师请孩子再试一题，孩子没看提示，答对了，答案是 12 分钟。我们还不知道孩子是怎么算的。下一题先让孩子自己试试，等孩子开口再帮忙。",
+    "zh-Hant": "孩子看了提示，答對了，答案是 30 枚藍色徽章。四天後，老師請孩子再試一題，孩子沒看提示，答對了，答案是 12 分鐘。我們還不知道孩子用了什麼方法。下一題先讓孩子自己試試看，等孩子開口再幫忙。",
+  },
+}
+`;

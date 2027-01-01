@@ -1,36 +1,21 @@
 import { translator } from "../i18n/messages";
 import { locales } from "../i18n/locales";
-export const skill = "math.ratio.split-total@1";
-export const mapping = {
-  skill,
-  syllabus: "NSW Mathematics K–10 (2022)",
-  outcome: "MA4-RAT-C-01",
-  status: "partial, awaiting review",
-};
-export const tasks = {
-  badges: {
-    id: "badges@1",
-    title: "How many are blue?",
-    question:
-      "There are 42 tour badges in total. The ratio of red to blue badges is 2 to 5.",
-    unit: "blue badges",
-    key: 30,
-    hint: "What does 42 count?",
-    working: "Seven equal shares of 6 badges give 5 × 6 = 30 blue badges.",
-  },
-  rehearsal: {
-    id: "rehearsal@1",
-    title: "How long is warm-up?",
-    question:
-      "You have 32 minutes for rehearsal. The ratio of warm-up time to practice time is 3 to 5.",
-    unit: "minutes",
-    key: 12,
-    hint: "Which activities are included in the 32 minutes?",
-    working:
-      "Eight equal shares of 4 minutes give 3 × 4 = 12 minutes for warm-up.",
-  },
-} as const;
-type Task = keyof typeof tasks;
+import { tasks, resolveItem, type Task } from "../content/ratios";
+import { matches, validAnswer } from "./ratio";
+export { tasks, skill, mapping } from "../content/ratios";
+export function supported(state: Pilot) {
+  return state.attempts.every(
+    (a) =>
+      typeof a.version === "string" &&
+      resolveItem(a.task, a.version) !== undefined,
+  );
+}
+export function result(state: Pilot) {
+  const last = state.attempts.at(-1);
+  if (!last || !supported(state)) return;
+  const item = resolveItem(last.task, last.version)!;
+  return { last, item, correct: matches(item, last.response) };
+}
 type Attempt = {
   task: Task;
   version: string;
@@ -71,21 +56,22 @@ function describe(s: Pilot, t: Task, tr: ReturnType<typeof translator>) {
   const tries = s.attempts.filter((a) => a.task === t);
   const last = tries.at(-1);
   if (!s.include[t] || !last || last.response === null) return;
+  const item = resolveItem(t, last.version)!;
   const help = last.hint ? tr("with a hint") : tr("without a hint");
-  const outcome =
-    last.response === tasks[t].key
-      ? tr("found {answer} {unit} {help}", {
-          answer: last.response,
-          unit: tr(tasks[t].unit),
-          help,
-        })
-      : tr("tried the {task} split {help} but the answer didn’t match", {
-          task: t === "badges" ? tr("badge") : tr("rehearsal"),
-          help,
-        });
+  const outcome = matches(item, last.response)
+    ? tr("found {answer} {unit} {help}", {
+        answer: last.response,
+        unit: tr(item.unit),
+        help,
+      })
+    : tr("tried the {task} split {help} but the answer didn’t match", {
+        task: tr(item.noun),
+        help,
+      });
   return (tries.length > 1 ? tr("retried and ") : "") + outcome;
 }
 export function draft(s: Pilot, tr = translator("en-AU")) {
+  if (!supported(s)) return;
   const a = describe(s, "badges", tr),
     b = describe(s, "rehearsal", tr);
   if (!a && !b) return;
@@ -97,7 +83,8 @@ export function draft(s: Pilot, tr = translator("en-AU")) {
         : tr("After an invitation, they {b}.", { b: b! });
   const t = b ? "rehearsal" : "badges";
   const last = s.attempts.filter((x) => x.task === t).at(-1)!;
-  const support = last.hint || last.response !== tasks[t].key;
+  const support =
+    last.hint || !matches(resolveItem(t, last.version)!, last.response);
   return (
     evidence +
     tr(" We haven’t seen how they worked it out. ") +
@@ -141,6 +128,8 @@ type Action =
   | { toggle: Task }
   | { plan: Plan };
 export function move(s: Pilot, event: Action): Pilot {
+  // Unknown records must survive older clients, including a stale reset.
+  if (!supported(s) && event !== "private") return s;
   if (event === "reset") return start();
   if (event === "pass" && (s.scene === "choose" || s.scene === "invite"))
     return { ...s, scene: "done" };
@@ -188,8 +177,7 @@ export function move(s: Pilot, event: Action): Pilot {
       };
     if ("answer" in event && s.scene === "question") {
       const response = event.answer;
-      if (response !== null && (!Number.isFinite(response) || response < 0))
-        return s;
+      if (response !== null && !validAnswer(response)) return s;
       const item: Attempt = {
         response,
         task: s.task,
