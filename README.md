@@ -4,6 +4,8 @@ Year 7–8 maths practice with an optional local profile, six-question diagnosti
 
 ## Documentation
 
+Track the [Foundation Sprint checklist](plans/foundation-sprint.md) or open the [Linear board](https://linear.app/oly-su/project/study-buddy-foundation-sprint-d1183075ed42/issues). Use the same step number for each issue and discussion thread.
+
 New to Study Buddy? Start with the [founding conversation](docs/threads/2027-01-01-founding-conversation.md) for the two-family pilot and longer-term vision. It records early proposals. Check current product requirements and implementation plans before building.
 
 | Folder | What belongs here |
