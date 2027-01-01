@@ -17,10 +17,33 @@ async function codes(p: Page) {
   return { learner, parent };
 }
 
-async function login(p: Page, role: string, code: string) {
+async function login(
+  p: Page,
+  role: "learner" | "parent",
+  code: string,
+  expectedStatus: 200 | 401 = 200,
+) {
   await p.goto("/pilot?role=" + role);
+  // Pilot moves focus after the initial session read. Let that finish before
+  // WebKit starts editing the password field.
+  await expect(
+    p.getByRole("heading", { name: new RegExp(`^${role} sign-in$`, "i") }),
+  ).toBeFocused();
   await p.getByLabel(role + " code").fill(code);
-  await click(p, "Sign in");
+  const [response] = await Promise.all([
+    p.waitForResponse(
+      (res) =>
+        new URL(res.url()).pathname === "/pilot/session" &&
+        res.request().method() === "POST" &&
+        res.request().postDataJSON().op === "login",
+      { timeout: 5000 },
+    ),
+    click(p, "Sign in"),
+  ]);
+  expect(response.status(), `${role} demo sign-in`).toBe(expectedStatus);
+  // A successful login is followed by a separate session read.
+  if (expectedStatus === 200)
+    await expect(p.getByRole("button", { name: "Sign out" })).toBeVisible();
 }
 
 async function walkthrough(p: Page) {
@@ -108,7 +131,7 @@ test("declining leaves no trace after signing out and entering the parent route"
 });
 test("codes and session permissions are role-bound", async ({ page: p }) => {
   const pair = await codes(p);
-  await login(p, "parent", pair.learner);
+  await login(p, "parent", pair.learner, 401);
   await expect(p.locator("p[role=alert]")).toContainText("Check your code");
   await login(p, "parent", pair.parent);
   await expect(p.getByText("Check together")).toBeVisible();
