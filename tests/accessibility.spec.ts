@@ -68,9 +68,11 @@ test("keyboard lesson and high contrast display", async ({
   if (browserName === "chromium")
     await page.emulateMedia({ forcedColors: "active" });
   await page.goto("/app");
-  await page
-    .getByRole("button", { name: "Start lesson", exact: true })
-    .press("Enter");
+  // press() can run while the server-rendered button is still disabled
+  // and local progress has not loaded yet.
+  const start = page.getByRole("button", { name: "Start lesson", exact: true });
+  await expect(start).toBeEnabled();
+  await start.press("Enter");
   const answer = page.getByRole("textbox");
   await answer.fill("14");
   await answer.press("Enter");
