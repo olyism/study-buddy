@@ -1,0 +1,13 @@
+src/
+public/
+.storybook/
+package.json
+package-lock.json
+next.config.mjs
+postcss.config.mjs
+tsconfig.json
+.npmrc
+.vercelignore
+vercel.json
+.github/workflows/deploy.yml
+.github/production-paths

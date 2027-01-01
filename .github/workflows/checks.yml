@@ -1,22 +1,34 @@
 name: Checks
 on:
   pull_request:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "*.md"
-      - "docs/**"
-      - "plans/**"
+  workflow_call:
+    outputs:
+      app_changed:
+        value: ${{ jobs.verify.outputs.app_changed }}
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      app_changed: ${{ steps.changes.outputs.app_changed }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '1' }}
+      - name: Check production paths across the push
+        id: changes
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          mapfile -t paths < .github/production-paths
+          changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- "${paths[@]}")
+          if [[ -n "$changed" ]]; then
+            echo "app_changed=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 24
