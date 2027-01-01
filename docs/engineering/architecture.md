@@ -1,6 +1,6 @@
 # Customer Zero · Weekend architecture
 
-Draft v0.1 · [Prototype brief](../product/pilot-prd.md) · [Research and evals](research-to-evals.md)
+Draft v0.2 · [Prototype brief](../product/pilot-prd.md) · [Research and evals](research-to-evals.md)
 
 ## Fit with the existing app
 
@@ -10,8 +10,9 @@ Add an isolated Next.js App Router route at `src/app/pilot/page.tsx` with an int
 
 1. **Model the maths.** In `src/learning/pilot.ts` expose typed, UI-independent operations for starting a sample, requesting help, submitting an attempt and returning. Use fixed tasks and deterministic keys. Store attempts in order with task version, response or skip, content help, access aids, initiation and method if observed. Preserve the original when correcting. If help comes before a response, there is no unaided result.
 2. **Model sharing.** Derive a private candidate note from allowed observations. Let the learner remove observations and regenerate the text. Any edit cancels approval. Bind approval to a recipient and exact revision. The parent view receives only the ordinary update plus the approved projection after a plan is selected. Recompute on every change. Withdrawal invalidates all derived text.
-3. **Connect the views.** Keep fictional state in memory. Refresh or reset starts over. No storage, uploads, analytics or model calls for pilot data. Role switching demonstrates the experience only. Real family access would require authenticated server-side authorisation and separate household records.
-4. **Keep the curriculum replaceable.** Use one fixture for `math.ratio.split-total@1`. Keep the provisional NSW Stage 4 mapping to `MA4-RAT-C-01` separate from task wording, theme and arithmetic. It covers part of the outcome and needs educator review. Missing mapping permits generic practice only. Defer additional packs, HTTP endpoints and MCP.
+3. **Separate the sessions.** Run the local demo on Node 24. Create sample codes at `/pilot`, then sign in at `/pilot/learner` and `/pilot/parent` in separate browser profiles. One HttpOnly session per profile lasts eight hours. The server checks the session role, permits only role-specific actions and returns a filtered view. Visible sessions refresh every three seconds. Learner reset clears both views.
+4. **Persist fictional data locally.** The Next.js handler stores sample state and hashed access credentials in `.pilot-data/demo.sqlite`, excluded from Git and Vercel. Codes expire seven days after creation. The next request cleans up expired records. No real family data, uploads, analytics or model calls. For a hosted trial, evaluate managed authentication and Postgres policies separating private attempts, household membership and revocable recipient-specific notes. Test cross-household denial before inviting families.
+5. **Keep the curriculum replaceable.** Use one fixture for `math.ratio.split-total@1`. Keep the provisional NSW Stage 4 mapping to `MA4-RAT-C-01` separate from task wording, theme and arithmetic. It covers part of the outcome and needs educator review. Missing mapping permits generic practice only. Defer additional packs, HTTP endpoints and MCP.
 
 ## Check before showing Sean
 

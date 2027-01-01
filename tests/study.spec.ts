@@ -1,3 +1,4 @@
+import { audit } from "./accessibility";
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 test("profile, diagnostic, daily practice and weekly family report", async ({
@@ -5,14 +6,17 @@ test("profile, diagnostic, daily practice and weekly family report", async ({
 }) => {
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
-  await page.goto("/");
+  await page.goto("/app");
   await click("Set up my profile");
-  await click("Music");
-  await click("8");
+  await audit(page, "profile");
+  await page.getByRole("radio", { name: "Music" }).click();
+  await page.getByRole("radio", { name: "8", exact: true }).click();
   await click("Save profile");
+  await audit(page, "goal");
   await page.reload();
   await expect(page.getByText(/Year 8 · Music/)).toBeVisible();
   await click("Take starting check");
+  await audit(page, "diagnostic");
   await expect(page.getByRole("heading")).toContainText("music festival");
   await page.getByRole("textbox").fill("21");
   await click("Submit answer");
@@ -20,8 +24,10 @@ test("profile, diagnostic, daily practice and weekly family report", async ({
   await click("Resume practice");
   for (let i = 0; i < 5; i++) await click("I’m not sure");
   await expect(page.getByText(/1 of 6 correct/)).toBeVisible();
+  await audit(page, "results");
   await click("Finish session");
   await click("Start daily practice");
+  await audit(page, "practice");
   await expect(page.getByRole("heading")).toContainText("album");
   for (let i = 0; i < 5; i++) {
     await click("I’m not sure");
@@ -31,6 +37,7 @@ test("profile, diagnostic, daily practice and weekly family report", async ({
   await expect(page.getByText(/2 \/ 2 sessions/)).toBeVisible();
   await click("Weekly report");
   await click("English");
+  await audit(page, "weekly");
   await expect(page.getByText("Topics practised · 6/6")).toBeVisible();
   await expect(page.locator(".trend")).toHaveCount(4);
   const download = page.waitForEvent("download");
@@ -40,8 +47,9 @@ test("profile, diagnostic, daily practice and weekly family report", async ({
   );
   await click("Last week");
   await expect(page.getByText("Topics practised · 0/6")).toBeVisible();
-  await page.locator("summary").click();
+  await page.getByRole("button", { name: "Your data" }).click();
   await click("Erase progress");
+  await audit(page, "erase");
   await click("Erase everything");
   await page.reload();
   await expect(page.getByText("Set up my profile")).toBeVisible();
@@ -65,7 +73,7 @@ test("photo, transcription review, marking and parent consent", async ({
       json: { message: data.task === "read" ? "4+5=8" : "Good work" },
     });
   });
-  await page.goto("/");
+  await page.goto("/app");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   async function approve(name: string) {
@@ -74,20 +82,21 @@ test("photo, transcription review, marking and parent consent", async ({
     await click(name);
   }
   await click("Homework");
-  await page
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "sample.png",
-      mimeType: "image/png",
-      buffer: await page.screenshot(),
-    });
+  await audit(page, "homework");
+  await page.locator("input[type=file]").setInputFiles({
+    name: "sample.png",
+    mimeType: "image/png",
+    buffer: await page.screenshot(),
+  });
   await expect(page.getByText("Read handwriting")).toBeVisible();
+  await audit(page, "consent");
   expect(tasks).toEqual([]);
   await approve("Read handwriting");
   const work = page.locator("textarea");
   await expect(work).toHaveValue("4+5=8");
-  const checked = page.getByLabel(/I checked the text/);
+  const checked = page.getByRole("checkbox", { name: /I checked the text/ });
   await checked.check();
+  await audit(page, "mark");
   await work.fill("4+5=9");
   await expect(checked).not.toBeChecked();
   await checked.check();
@@ -97,6 +106,7 @@ test("photo, transcription review, marking and parent consent", async ({
   await click("Weekly report");
   await click("English");
   await click("Parent AI advisor");
+  await audit(page, "advisor");
   expect(tasks).toEqual(["read", "mark"]);
   await approve("Get advice");
   await expect(page.getByText("Good work")).toBeVisible();

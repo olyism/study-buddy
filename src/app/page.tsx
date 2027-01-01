@@ -1,359 +1,201 @@
-"use client";
-import { useState, useRef, useEffect } from "react";
+import { Disclosure } from "../components/ui/Disclosure";
+import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowRight,
-  BookOpen,
-  CircleHelp,
-  ShieldCheck,
-  X,
-  RotateCcw,
+  ArrowUpRight,
+  PencilLine,
+  CalendarDays,
+  MessageCircleHeart,
+  Sun,
 } from "lucide-react";
-import { type Item } from "../content/items";
-import { reports, observations } from "../content/report";
-import { type Response } from "../learning/lesson";
-import {
-  begin,
-  record,
-  replaceLast,
-  snapshot,
-  sydneyDate,
-  due,
-} from "../learning/practice";
-import { useProgress } from "./useProgress";
-import { Weekly, Languages, labels } from "./Weekly";
-import { Dashboard, type View } from "./Practice";
+import illustration from "./_landing/family.webp";
+import { Brief } from "./_landing/Brief";
+import s from "./_landing/home.module.css";
 
-function Question({
-  item,
-  submit,
-}: {
-  item: Item;
-  submit: (response: Response) => void;
-}) {
-  const [error, setError] = useState("");
-  const sent = useRef(false);
-  function send(response: Response) {
-    if (sent.current) return;
-    sent.current = true;
-    submit(response);
-  }
+export const metadata = {
+  title: "Study Buddy · Maths support for families",
+  description:
+    "See how your child tackles maths, what they can do on their own and where a little help might count.",
+};
+
+function Wordmark() {
   return (
-    <form
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        const value = String(data.get("value")).trim();
-        const choices = (item.groups ?? []).map((_, i) =>
-          Number(data.get("g" + i) ?? -1),
-        );
-        if (choices.includes(-1))
-          return setError("Choose an option for each step first.");
-        if (!/^\d{1,7}(\.\d{1,2})?$/.test(value))
-          return setError("Enter a number such as 25 or 12.50.");
-        send({ choices, value: Number(value) });
-      }}
-    >
-      <h1>{item.prompt}</h1>
-      {item.groups?.map(({ label, options }, i) => (
-        <fieldset key={label}>
-          <legend>{label}</legend>
-          <div className="flex flex-wrap gap-2">
-            {options.map((option, j) => (
-              <label className="choice" key={option}>
-                <input
-                  type="radio"
-                  className="sr-only"
-                  name={"g" + i}
-                  value={j}
-                />
-                {option}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      ))}
-      <label className="block">
-        Your answer
-        <span className="number">
-          {!item.unit && "$"}
-          <input
-            inputMode="decimal"
-            name="value"
-            placeholder="Enter a number"
-            autoComplete="off"
-            aria-label="Your answer"
-          />
-          {item.unit}
-        </span>
-      </label>
-      {error && (
-        <p className="text-red-800" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="actions">
-        <button className="primary">
-          Continue <ArrowRight />
-        </button>
-        <button type="button" onClick={() => send(null)}>
-          I’m not sure
-        </button>
-      </div>
-    </form>
+    <Link className={s.logo} href="#top" aria-label="Study Buddy home">
+      <svg
+        width="44"
+        height="42"
+        viewBox="0 0 44 42"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M22 9V3M13 11l-4-5m22 5 4-5"
+          stroke="#df7726"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <path
+          d="M21 20Q14 13 2 14L3 34Q13 33 21 39ZM23 20Q30 13 42 14L41 34Q31 33 23 39Z"
+          fill="currentColor"
+        />
+        <path
+          d="M8 21q5 0 8 3m12 0q3-3 8-3"
+          stroke="#fcf9ef"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </svg>
+      Study Buddy
+    </Link>
   );
 }
 
-type Stage =
-  View | "quiz" | "example" | "check" | "result" | "parent" | "weekly";
-export default function Home() {
-  const [stage, setStage] = useState<Stage>("start");
-  const { history, save, status, download, erase, eraseError } = useProgress();
-  const session = history.sessions.at(-1);
-  const count = session?.attempts.length ?? 0;
-  const resume = !!session && count < 4;
-  const ready = status !== "loading";
-  const delayed = ready && !resume && due(history, sydneyDate()) !== undefined;
+const steps = [
+  [
+    PencilLine,
+    "Start with their work",
+    "Your child picks a maths problem from class. They can try their own way, ask for a hint or pass.",
+  ],
+  [
+    CalendarDays,
+    "Try it another day",
+    "A few days later, a new example gives them a chance to use the same idea before anyone reminds them how.",
+  ],
+  [
+    MessageCircleHeart,
+    "Choose what to share",
+    "Your child can edit the weekly note, share it with you or keep it private. You see only what they approve.",
+  ],
+] as const;
 
-  const [locale, setLocale] = useState<keyof typeof reports>("zh-Hans");
-  const dialog = useRef<HTMLDialogElement>(null);
-  const main = useRef<HTMLElement>(null);
-  const { focus, path, marks, observation, outcome } = snapshot(history);
-  const copy = reports[locale];
-  const dashboard =
-    stage === "start" ||
-    stage === "profile" ||
-    stage === "homework" ||
-    stage === "round";
-  const start = stage === "start";
-  const parent = stage === "parent" || stage === "weekly";
-  const t = labels[parent ? locale : "en-AU"];
-  useEffect(() => {
-    if (!start) main.current?.focus();
-    window.scrollTo(0, 0);
-  }, [stage, count, start]);
-  function reset() {
-    setStage("start");
-  }
-  function launch() {
-    save(begin(history, sydneyDate()));
-    setStage(count === 3 ? (session?.checking ? "check" : "example") : "quiz");
-  }
-  function submit(value: Response) {
-    save(record(history, value, sydneyDate()));
-    if (stage === "check") setStage("result");
-    else if (count === 2) setStage("example");
-  }
+const questions = [
+  [
+    "Is this another set of homework?",
+    "The starting point is a question your child already has. The one extra invitation is to try a similar problem a few days later. They can always pass.",
+  ],
+  [
+    "What if my child already has a tutor?",
+    "Keep working with them. The note can help you see what happened between lessons. If the tutor already gives you that detail, you may have everything you need.",
+  ],
+  [
+    "Can I see all my child’s answers?",
+    "No. Your child previews a short note and chooses what to share. They can change their mind and withdraw it. Private work and conversations stay out of the note.",
+  ],
+  [
+    "Which subjects and year levels are covered?",
+    "The first example uses NSW Year 8 maths. It explores one skill at a time. One good answer can’t tell us how a child is going across a whole subject.",
+  ],
+  [
+    "Can my family sign up?",
+    "This is a concept preview with fictional examples. You can try the family demo without an account. There’s no subscription or payment. Please leave real schoolwork and personal details out of the demo.",
+  ],
+];
+
+export default function Home() {
   return (
-    <div className="shell">
-      <header>
-        <div className="brand">
-          <span>
-            <BookOpen size={26} strokeWidth={2.6} />
-          </span>
-          Study Buddy
-        </div>
-        <button className="help" onClick={() => dialog.current?.showModal()}>
-          <CircleHelp size={19} />
-          How it works
-        </button>
+    <div id="top" className={s.home}>
+      <header className={s.bar}>
+        <a className="skip-link" href="#content">
+          Skip to content
+        </a>
+        <Wordmark />
+        <nav aria-label="Main">
+          <Link href="#how">How it works</Link>
+          <Link href="#week">Weekly brief</Link>
+          <Link href="#faq">FAQs</Link>
+        </nav>
+        <Link className={s.open} href="/app">
+          Open app <ArrowUpRight size={18} />
+        </Link>
       </header>
-      <dialog ref={dialog} aria-label="How it works">
-        <button
-          aria-label="Close"
-          className="float-right"
-          onClick={() => dialog.current?.close()}
-        >
-          <X />
-        </button>
-        <h2>How it works</h2>
-        <ol className="list-decimal pl-5 space-y-3 my-5">
-          <li>
-            Set up your profile and try the starting check. Choose daily
-            practice or a topic on the map. For the percentages lesson, try
-            three questions on your own. You can choose “I’m not sure”.
-          </li>
-          <li>See a worked example based on your answers.</li>
-          <li>
-            Try one new question and share the result with a parent on this
-            device.
-          </li>
-        </ol>
-        <p>{labels["en-AU"].privacy}</p>
-      </dialog>
-      <div className="centre">
-        {status === "temporary" && (
-          <div className="warning" role="alert">
-            {t.temporary} {eraseError && t.failed}
-          </div>
-        )}
-        <main
-          tabIndex={-1}
-          ref={main}
-          className={start ? "dashboard" : ""}
-          lang={parent ? locale : "en-AU"}
-        >
-          {dashboard && (
-            <Dashboard
-              key={stage}
-              view={stage}
-              go={setStage}
-              h={history}
-              save={save}
-              home={reset}
-              ready={ready}
-              lesson={launch}
-              report={() => setStage("weekly")}
-              resume={resume}
-              delayed={delayed}
-              count={count}
-            />
-          )}
-          {!dashboard && !parent && (
-            <div className="progress">
-              <span>
-                {stage === "quiz"
-                  ? "Question " + (count + 1) + " of 3"
-                  : stage === "example"
-                    ? "Worked example"
-                    : stage === "check"
-                      ? "Final check"
-                      : "Lesson complete"}
-              </span>
-              <div>
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <i
-                    key={i}
-                    className={
-                      i <=
-                      (stage === "quiz" ? count : stage === "example" ? 3 : 4)
-                        ? "on"
-                        : ""
-                    }
-                  />
-                ))}
-              </div>
+      <div id="content" tabIndex={-1} role="main">
+        <section className={s.hero}>
+          <div>
+            <div className={s.label}>
+              <Sun size={20} /> Maths support for families
             </div>
-          )}
-          {stage === "quiz" && session?.current.mode === "delayed" && (
-            <div className="badge mb-4">Memory check</div>
-          )}
-          {(stage === "quiz" || stage === "check") && (
-            <Question
-              key={count}
-              item={session!.current.item}
-              submit={submit}
-            />
-          )}
-          {stage === "example" && (
-            <>
-              <h1>{path.title}</h1>
-              <p>{path.example}</p>
-              <figure>
-                <div className="flex gap-1" aria-hidden>
-                  {Array.from({ length: focus === 3 ? 12 : 10 }, (_, i) => (
-                    <i key={i} className={i < path.parts ? "on" : ""} />
-                  ))}
-                </div>
-                <figcaption>{path.bar}</figcaption>
-              </figure>
-              <button
-                className="primary"
-                onClick={() => {
-                  save(replaceLast(history, { ...session!, checking: true }));
-                  setStage("check");
-                }}
-              >
-                Try a fresh question <ArrowRight />
-              </button>
-            </>
-          )}
-          {stage === "result" && (
-            <>
-              <h1>
-                {outcome === "correct"
-                  ? "You got it!"
-                  : outcome === "skipped"
-                    ? "Here’s how it works"
-                    : "Let’s work it through"}
-              </h1>
-              <p>{path.check.prompt}</p>
-              <div className="note">{path.solution}</div>
-              <p>{path.next}</p>
-              <div className="actions">
-                <button className="primary" onClick={() => setStage("parent")}>
-                  Parent view <ArrowRight />
-                </button>
-                <button onClick={reset}>
-                  <RotateCcw size={18} />
-                  Start again
-                </button>
+            <h1>
+              Know when to
+              <br />
+              step in. And when
+              <br />
+              to{" "}
+              <em>
+                step back.
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 340 18"
+                  preserveAspectRatio="none"
+                >
+                  <path
+                    fill="currentColor"
+                    d="M2 14Q126 -8 327 6L340 11Q180 2 12 18L0 17Z"
+                  />
+                </svg>
+              </em>
+            </h1>
+            <p>
+              See what your child can do on their own, where they need a hand
+              and what to try next. All in one short weekly note.
+            </p>
+            <div className={s.buttons}>
+              <Link href="#week" className={s.primary}>
+                See a sample brief <ArrowRight size={19} />
+              </Link>
+              <Link href="/pilot" className={s.demo}>
+                Try the demo <ArrowUpRight size={18} />
+              </Link>
+            </div>
+          </div>
+          <Image
+            src={illustration}
+            alt="A teenager explaining her maths to her dad at the kitchen table"
+            loading="eager"
+            sizes="(max-width: 800px) 95vw, (max-width: 1300px) 50vw, 650px"
+          />
+        </section>
+        <section className={s.how} id="how">
+          <svg
+            className={s.wave}
+            viewBox="0 0 1440 44"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d="M0 20Q230 -12 600 19T1190 15Q1350 -3 1440 8V44H0Z" />
+          </svg>
+          <div className={s.label}>How it works</div>
+          <h2>One small question at a time.</h2>
+          <div className={s.steps}>
+            {steps.map(([Icon, title, detail]) => (
+              <div key={title}>
+                <span>
+                  <Icon size={33} strokeWidth={1.8} />
+                </span>
+                <h3>{title}</h3>
+                <p>{detail}</p>
               </div>
-            </>
-          )}
-          {parent && <Languages locale={locale} choose={setLocale} />}
-          {stage === "weekly" && (
-            <Weekly
-              history={history}
-              locale={locale}
-              home={reset}
-              download={download}
-              erase={() => {
-                erase();
-                reset();
-              }}
-            />
-          )}
-          {stage === "parent" && (
-            <>
-              <h1 className="mt-6">{copy.title}</h1>
-              <dl>
-                {[
-                  [
-                    copy.strength,
-                    [...copy.skills, copy.stretch]
-                      .filter((_, i) => marks[i])
-                      .join(locale === "en-AU" ? " · " : "、") || copy.none,
-                  ],
-                  [copy.focus, copy.skills[focus] ?? copy.stretch],
-                  [copy.check, copy[outcome]],
-                  [copy.home, copy.ask[focus]],
-                ].map(([label, value]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>
-                      {value}
-                      {label === copy.focus && observation && (
-                        <div>{observations[locale][observation]}</div>
-                      )}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="actions">
-                <button className="primary" onClick={() => setStage("result")}>
-                  {copy.back}
-                </button>
-                <button onClick={() => setStage("weekly")}>{t.title}</button>
-                <button onClick={reset}>{copy.reset}</button>
-              </div>
-            </>
-          )}
-        </main>
-        {!dashboard && !parent && stage !== "result" && (
-          <button className="mt-5" onClick={reset}>
-            Pause lesson
-          </button>
-        )}
-        <footer lang={parent ? locale : "en-AU"}>
-          <ShieldCheck size={17} />
-          {status === "temporary"
-            ? t.temporary
-            : start
-              ? "Saved on this browser only. Anyone using this profile can see progress."
-              : t.saved}
-        </footer>
+            ))}
+          </div>
+        </section>
+        <Brief />
+        <section id="faq" className={s.faq}>
+          <h2>Questions parents ask</h2>
+          {questions.map(([title, answer]) => (
+            <Disclosure key={title} title={title}>
+              {" "}
+              <p>{answer}</p>
+            </Disclosure>
+          ))}
+        </section>
       </div>
+      <footer className={s.foot}>
+        <Wordmark />
+        <span>Concept preview · Fictional examples</span>
+        <Link href="/pilot">
+          Try the family demo <ArrowUpRight size={18} />
+        </Link>
+      </footer>
     </div>
   );
 }

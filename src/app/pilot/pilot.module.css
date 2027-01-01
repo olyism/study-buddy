@@ -1,0 +1,302 @@
+@reference "tailwindcss";
+@layer components {
+  .shell {
+    @apply min-h-svh flex flex-col;
+    padding: 30px 7vw 36px;
+    background:
+      radial-gradient(ellipse at 90% 40%, #d7c0ff99, transparent 50%),
+      radial-gradient(ellipse at 6% 94%, #ffdfe980, transparent 44%);
+  }
+  .shell[data-parent="true"] {
+    background:
+      radial-gradient(ellipse at 90% 35%, #c8efe2, transparent 52%), #f7fbf8;
+    --purple: #22605b;
+    --mint: #c2eee5;
+  }
+  .bar,
+  .strip,
+  .actions,
+  .controls,
+  .tag,
+  .foot,
+  .answer,
+  .strip strong {
+    @apply flex items-center gap-2.5;
+  }
+  .bar {
+    @apply grid;
+    grid-template-columns: 1fr auto;
+    @apply max-w-325 w-full my-0 mx-auto;
+  }
+
+  .shell a {
+    @apply text-(--purple) inline-flex items-center font-[750] gap-2 min-h-11;
+  }
+  .bar a {
+    @apply justify-self-end;
+  }
+  .shell a:hover {
+    @apply underline;
+  }
+  .shell[aria-busy="true"] main button {
+    @apply pointer-events-none;
+  }
+  .entries {
+    @apply mt-7.5 grid gap-2.5;
+  }
+  .entries > div {
+    @apply flex items-center flex-wrap justify-between;
+    gap: 0 12px;
+  }
+  .entries button {
+    @apply py-1 px-0;
+  }
+  .entries code {
+    @apply text-[15px];
+    user-select: all;
+  }
+  .orbit {
+    width: 70%;
+    aspect-ratio: 1;
+    @apply grid place-items-center;
+    border-radius: 50%;
+    @apply bg-[#c0eedc] text-[#22605b];
+    box-shadow:
+      0 0 0 24px #ace1cc55,
+      0 0 0 50px #ace1cc22;
+  }
+  .shell > main.home {
+    @apply m-auto max-w-285;
+    padding-block: 36px;
+  }
+  .center {
+    width: min(100%, 1100px);
+    @apply m-auto;
+    padding: clamp(30px, 8vh, 105px) 0;
+  }
+  .center:has(.card) {
+    @apply max-w-185;
+  }
+  .strip {
+    @apply justify-between;
+    margin: 0 0 32px;
+    @apply text-[#544d70] text-[15px] font-bold;
+  }
+  .strip strong span {
+    @apply bg-(--mint);
+    border: 2px solid var(--ink);
+    @apply w-3 h-3;
+    border-radius: 50%;
+  }
+  .shell main {
+    @apply w-full m-0 block border-0 shadow-none;
+    background: none;
+    @apply p-0 rounded-none;
+  }
+  .shell .home {
+    @apply p-0 grid;
+    grid-template-columns: 1.1fr 1fr;
+    @apply items-center;
+  }
+  .cover {
+    grid-column: 2;
+    grid-row: 1;
+    @apply grid place-items-center;
+    background: radial-gradient(closest-side, #c197ff88, transparent);
+  }
+  .copy {
+    grid-row: 1;
+    @apply min-w-0;
+  }
+  .copy p {
+    max-width: 39ch;
+  }
+  .tag {
+    @apply bg-(--mint);
+    border: var(--line);
+    @apply py-[5px] px-[13px] rounded-[30px];
+    font:
+      900 15px/1.5 "Nunito Variable",
+      sans-serif;
+    width: fit-content;
+  }
+  .shell h1 {
+    font-size: clamp(37px, 5vw, 64px);
+    margin: 22px 0 15px;
+    line-height: 1.08;
+    outline: 0;
+  }
+  .home h1 {
+    font-size: clamp(54px, 7vw, 92px);
+    letter-spacing: -0.055em;
+    line-height: 1.01;
+    @apply mb-5.5;
+  }
+  .home em {
+    @apply not-italic;
+    background: linear-gradient(
+      transparent 78%,
+      #ffe16e 78% 92%,
+      transparent 92%
+    );
+  }
+  .shell h2 {
+    @apply text-[22px];
+    margin: 22px 0 0;
+  }
+  .shell p {
+    @apply text-[18px] my-2.5 mx-0;
+  }
+  .shell p:empty {
+    @apply hidden;
+  }
+  .actions {
+    @apply flex-wrap mt-[25px] gap-3.5;
+  }
+  .actions button {
+    @apply text-[17px];
+    border: var(--line);
+    @apply min-h-13;
+    box-shadow: 2px 3px var(--ink);
+  }
+  .actions .primary,
+  .actions button[aria-pressed="true"] {
+    @apply bg-(--purple) text-white px-5;
+  }
+  .actions .primary:hover {
+    filter: brightness(1.12);
+  }
+  .actions button:active {
+    transform: translateY(2px);
+    @apply shadow-none;
+  }
+  .actions .plain {
+    @apply border-0 shadow-none;
+  }
+  .foot {
+    @apply justify-start text-[15px] text-[#554f70] mt-7;
+  }
+  .note {
+    border-left: 4px solid var(--purple);
+    padding: 2px 0 2px 20px;
+    @apply text-[20px] my-4.5 mx-0;
+  }
+  .shell[data-parent="true"] .note p {
+    @apply text-[21px];
+    line-height: 1.6;
+  }
+  .answer {
+    @apply mt-5.5;
+    border: var(--line);
+    @apply p-3.5 rounded-[14px] bg-white;
+  }
+  .answer input {
+    @apply text-[20px] text-(--ink);
+  }
+  .answer:focus-within {
+    outline: 3px solid var(--purple);
+    outline-offset: 3px;
+  }
+  @media (max-width: 920px) {
+    .shell {
+      padding-inline: 4vw;
+    }
+    .bar :global(.brand) {
+      @apply text-[21px];
+    }
+    .actions {
+      @apply gap-2.5;
+    }
+  }
+  @media (max-width: 740px) {
+    .shell {
+      padding: 14px 18px 22px;
+    }
+    .bar {
+      grid-template-columns: 1fr auto;
+      @apply gap-3;
+    }
+    .controls {
+      @apply gap-0.5;
+    }
+    .controls button {
+      @apply text-[14px] p-1.5 gap-1;
+    }
+    .bar strong,
+    .bar a {
+      @apply text-[14px];
+    }
+    .shell > main.home {
+      @apply max-w-120;
+      padding-block: 20px;
+    }
+    .orbit {
+      @apply w-[115px];
+    }
+    .orbit svg {
+      @apply w-13;
+    }
+    .copy {
+      @apply pt-2.5;
+    }
+    .center {
+      @apply max-w-120 py-5.5 px-0;
+    }
+    .shell .home {
+      @apply block;
+    }
+    .cover {
+      height: clamp(172px, 29svh, 270px);
+    }
+    .cover svg {
+      @apply h-full w-auto max-w-full min-h-0;
+    }
+    .cover {
+      grid-template-rows: 100%;
+    }
+
+    .strip,
+    .foot {
+      @apply text-[13px] gap-1.5;
+    }
+    .strip {
+      margin: 0 2px 10px;
+    }
+    .home h1 {
+      font-size: clamp(43px, 12vw, 60px);
+      @apply my-3.5 mx-0;
+    }
+    .shell p {
+      @apply text-[16px];
+    }
+    .tag {
+      @apply text-[14px];
+    }
+    .actions {
+      @apply mt-4.5;
+    }
+    .actions button {
+      @apply text-[16px] px-2.5 min-h-12;
+    }
+    .actions .primary {
+      @apply px-3.5;
+    }
+    .foot {
+      @apply mt-[21px];
+    }
+  }
+  @media (max-width: 380px) {
+    .bar :global(.brand) {
+      @apply text-[17px];
+    }
+    .controls svg {
+      @apply hidden;
+    }
+    .actions {
+      @apply gap-1.5;
+    }
+    .shell {
+      @apply px-4;
+    }
+  }
+}

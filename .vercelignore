@@ -5,3 +5,5 @@ tests/
 test-results/
 playwright-report/
 .env*
+
+.pilot-data/

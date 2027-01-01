@@ -33,6 +33,10 @@ Each AI request requires parent consent and the code. The site sends a resized J
 
 The automated tests mock AI responses. For a live smoke test use a synthetic handwritten sum, correct its transcription, confirm it, request marking, then try parent advice in each language.
 
+## Frontend
+
+The Next.js App Router uses React and Tailwind CSS 4 through PostCSS. Shared [UI components](src/components/ui/) use Radix primitives for selection, disclosure, dialogs and destructive confirmations. Use native links, buttons and form fields for standard browser actions. Use Tailwind utilities in JSX or in the component layer with `@apply`. CSS Modules scope route-specific layouts, responsive rules and artwork. Controls with `data-ui` supply their own button styling and inherit the global focus outline.
+
 ## Local development
 
 Use Node.js 24 and npm. Run `npm ci`, then `npm run dev` and open [localhost:3000](http://localhost:3000).
@@ -42,6 +46,10 @@ Use Node.js 24 and npm. Run `npm ci`, then `npm run dev` and open [localhost:300
 - Run `npm run lint`, `npm run typecheck` and `npm test`.
 - Run `npx playwright install chromium webkit` once for the browser tests.
 - Run `npm run build` before `npm run e2e`. Playwright starts a local production build on port 3271.
+
+### Accessibility checks
+
+Run `npm run build` followed by `npm run audit:a11y`. This runs the browser suite with axe and horizontal overflow checks at named steps. Screenshots in `test-results/` are replaced on each run. Keep them private because they can include temporary demo codes. See the [accessibility audit](docs/engineering/accessibility.md) for coverage and manual checks.
 
 ## Pilot checks
 
@@ -55,3 +63,9 @@ Use Node.js 24 and npm. Run `npm ci`, then `npm run dev` and open [localhost:300
 Use one browser profile per learner and return to the same site. Progress stays in local storage and is visible to anyone with access to that profile. Private browsing or clearing site data can lose it. If saving fails, the lesson continues in memory.
 
 Under Weekly report → Your data, download a JSON copy or confirm deletion. Deleting browser progress leaves downloaded files intact. There is no import, cloud sync or account system. Use a fresh browser profile to repeat the introductory questions.
+
+## Working out
+
+Open **Working out** on any question. Choose a pencil colour, erase whole strokes or add notes and emoji. Drag items to move them and tap to edit or remove them. Use **Back to answer** to keep working on the question. At the end of a lesson, **Show my working** lets you review each board alongside the question.
+
+Drafts last until a refresh or a new lesson. **Save my working** stores a snapshot in this browser only. Save again to update it. Find saved boards under **Saved working** on the home screen. Anyone using this browser profile can see them. Delete a board there or erase all progress to remove all saved boards. Working is excluded from scoring, weekly reports and JSON downloads.

@@ -1,3 +1,4 @@
+import { audit } from "./accessibility";
 import { test, expect } from "@playwright/test";
 for (const stretch of [false, true])
   test(stretch ? "stretch" : "supported", async ({ page }, info) => {
@@ -6,7 +7,7 @@ for (const stretch of [false, true])
       if (r.method() !== "GET" || !r.url().startsWith("http://127.0.0.1:3271/"))
         requests.push(r.url());
     });
-    await page.goto("/");
+    await page.goto("/app");
     const click = (name: string) =>
       page.getByRole("button", { name, exact: true }).click();
     const input = page.getByRole("textbox");
@@ -20,9 +21,11 @@ for (const stretch of [false, true])
     await click("Start lesson");
     await answer("abc");
     await expect(page.locator("form").getByRole("alert")).toBeVisible();
+    await audit(page, "error");
     await input.fill("14");
     await page.getByRole("button", { name: "Continue" }).dblclick();
     await expect(page.getByText("Question 2 of 3")).toBeVisible();
+    await audit(page, "choice");
     await page.getByText("80%", { exact: true }).click();
     await answer("72");
     await page
@@ -32,14 +35,17 @@ for (const stretch of [false, true])
       .click();
     await page.getByText(stretch ? "48 ÷ 0.8" : "48 × 1.2").click();
     await answer(stretch ? "60" : "57.60");
+    await audit(page, "example");
     await expect(page.getByRole("heading")).toHaveText(
       stretch ? "Ready for a stretch?" : "Work back to 100%",
     );
     await click("Try a fresh question");
     await answer(stretch ? "80" : "72");
     await expect(page.getByText("You got it!")).toBeVisible();
+    await audit(page, "success");
     await click("Parent view");
     await expect(page.getByText("本次学习小结")).toBeVisible();
+    await audit(page, "summary");
     await click("繁體中文");
     await expect(page.getByText("本次學習小結")).toBeVisible();
     await click("English");
@@ -57,7 +63,7 @@ for (const stretch of [false, true])
 test("skipped answers stay inconclusive and refresh returns home", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/app");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   await click("Start lesson");
@@ -74,7 +80,7 @@ test("skipped answers stay inconclusive and refresh returns home", async ({
 });
 
 test("resume, weekly report, export and deletion", async ({ page }, info) => {
-  await page.goto("/");
+  await page.goto("/app");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   await click("Start lesson");
@@ -107,7 +113,7 @@ test("resume, weekly report, export and deletion", async ({ page }, info) => {
   await click("Last week");
   await expect(page.getByText("No answers recorded this week.")).toBeVisible();
   await click("This week");
-  await page.locator("summary").click();
+  await page.getByRole("button", { name: "Your data" }).click();
   const download = page.waitForEvent("download");
   await click("Download JSON");
   const file = await download;
@@ -134,7 +140,7 @@ test("handles failed saves without blocking practice", async ({ page }) => {
       throw Error("quota");
     };
   });
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByText("Start lesson").click();
   await expect(page.locator(".warning")).toContainText("Storage unavailable");
   await page.getByRole("button", { name: "I’m not sure" }).click();
@@ -148,7 +154,7 @@ test("a later return opens with a memory check and steps up on success", async (
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   await page.clock.setFixedTime(new Date("2026-10-05T04:00:00Z"));
-  await page.goto("/");
+  await page.goto("/app");
   await click("Start lesson");
   for (let i = 0; i < 3; i++) await click("I’m not sure");
   await click("Try a fresh question");

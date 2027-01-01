@@ -1,3 +1,6 @@
+import { ConfirmAction } from "../components/ui/Modal";
+import * as Toggle from "@radix-ui/react-toggle";
+import { Disclosure } from "../components/ui/Disclosure";
 import { Family } from "./Family";
 import { useState } from "react";
 import { reports } from "../content/report";
@@ -24,7 +27,7 @@ export const labels = {
     download: "Download JSON",
     erase: "Erase progress",
     confirm:
-      "Erase all lessons on this browser? Downloaded copies will stay on your device.",
+      "Erase all lessons and saved working on this browser? Downloaded copies will stay on your device.",
     yes: "Erase everything",
     cancel: "Cancel",
     privacy:
@@ -51,7 +54,7 @@ export const labels = {
     data: "学习数据",
     download: "下载 JSON",
     erase: "删除记录",
-    confirm: "删除此浏览器中的全部学习记录？已下载的副本会保留。",
+    confirm: "删除此浏览器中的全部学习记录和已保存的草稿？已下载的副本会保留。",
     yes: "全部删除",
     cancel: "取消",
     privacy:
@@ -77,7 +80,7 @@ export const labels = {
     data: "學習資料",
     download: "下載 JSON",
     erase: "刪除記錄",
-    confirm: "刪除此瀏覽器中的全部學習記錄？已下載的副本會保留。",
+    confirm: "刪除此瀏覽器中的全部學習記錄和已儲存的草稿？已下載的副本會保留。",
     yes: "全部刪除",
     cancel: "取消",
     privacy:
@@ -95,17 +98,23 @@ export function Languages({
   choose: (l: Locale) => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div
+      role="group"
+      aria-label="Language"
+      lang="en"
+      className="flex flex-wrap gap-2"
+    >
       {(Object.keys(reports) as Locale[]).map((l, i) => (
-        <button
+        <Toggle.Root
           className="choice"
-          aria-pressed={locale === l}
+          pressed={locale === l}
           lang={l}
           key={l}
           onClick={() => choose(l)}
         >
+          {locale === l && <span aria-hidden>✓</span>}
           {["简体中文", "繁體中文", "English"][i]}
-        </button>
+        </Toggle.Root>
       ))}
     </div>
   );
@@ -124,7 +133,7 @@ export function Weekly({
   erase: () => void;
 }) {
   const [previous, setPrevious] = useState(false);
-  const [confirm, setConfirm] = useState(false);
+
   const w = weekly(history, sydneyDate(), previous);
   const t = labels[locale],
     r = reports[locale];
@@ -145,23 +154,25 @@ export function Weekly({
   return (
     <section className="weekly">
       <h1>{t.title}</h1>
-      <div className="flex gap-2">
-        <button
+      <div className="flex flex-wrap gap-2">
+        <Toggle.Root
           className="choice"
-          aria-pressed={!previous}
+          pressed={!previous}
           onClick={() => setPrevious(false)}
         >
+          {!previous && <span aria-hidden>✓</span>}
           {t.now}
-        </button>
-        <button
+        </Toggle.Root>
+        <Toggle.Root
           className="choice"
-          aria-pressed={previous}
+          pressed={previous}
           onClick={() => setPrevious(true)}
         >
+          {previous && <span aria-hidden>✓</span>}
           {t.last}
-        </button>
+        </Toggle.Root>
       </div>
-      <div className="weekline">
+      <div role="status" className="weekline">
         {date(w.monday)} – {date(w.sunday)} · Sydney
       </div>
       <Family h={history} locale={locale} previous={previous} />
@@ -201,31 +212,29 @@ export function Weekly({
         <ArrowLeft size={18} />
         {t.home}
       </button>
-      <details>
-        <summary>{t.data}</summary>
+      <Disclosure className="data-options" title={t.data}>
         <p>{t.privacy}</p>
         <div className="flex flex-wrap">
           <button onClick={download}>
             <Download size={18} />
             {t.download}
           </button>
-          <button onClick={() => setConfirm(true)}>
-            <Trash2 size={18} />
-            {t.erase}
-          </button>
-        </div>
-        {confirm && (
-          <div role="alert">
-            <p>{t.confirm}</p>
-            <div className="flex flex-wrap">
-              <button onClick={() => setConfirm(false)}>{t.cancel}</button>
-              <button className="bg-red-100 text-red-900" onClick={erase}>
-                {t.yes}
+          <ConfirmAction
+            title={t.erase}
+            description={t.confirm}
+            action={t.yes}
+            cancel={t.cancel}
+            lang={locale}
+            onConfirm={erase}
+            trigger={
+              <button>
+                <Trash2 size={18} />
+                {t.erase}
               </button>
-            </div>
-          </div>
-        )}
-      </details>
+            }
+          />
+        </div>
+      </Disclosure>
     </section>
   );
 }

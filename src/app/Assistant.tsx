@@ -1,3 +1,5 @@
+import { Disclosure } from "../components/ui/Disclosure";
+import { CheckOption } from "../components/ui/Choices";
 import { useEffect, useState } from "react";
 import type { Locale } from "./Weekly";
 import { defaultProfile, type Profile } from "../learning/study";
@@ -117,22 +119,18 @@ export function Advisor({
   locale: Locale;
 }) {
   const [result, set] = useState("");
-  const [show, toggle] = useState(false);
+
   return (
     <div className="ai">
-      <button aria-expanded={show} onClick={() => toggle(!show)}>
-        {words[locale][0]}
-      </button>
-      {show && (
-        <>
-          <RequestButton
-            payload={{ task: "advice", scores, locale }}
-            locale={locale}
-            receive={set}
-          />
-          <p role="status">{result}</p>
-        </>
-      )}
+      <Disclosure title={words[locale][0]}>
+        {" "}
+        <RequestButton
+          payload={{ task: "advice", scores, locale }}
+          locale={locale}
+          receive={set}
+        />
+        <p role="status">{result}</p>
+      </Disclosure>
     </div>
   );
 }
@@ -250,14 +248,11 @@ export function Homework({
             />
           </label>
           {work.trim() && (
-            <label>
-              <input
-                type="checkbox"
-                checked={confirmed}
-                onChange={(e) => confirm(e.target.checked)}
-              />{" "}
-              I checked the text against my work. It matches.
-            </label>
+            <CheckOption
+              checked={confirmed}
+              onChange={confirm}
+              label="I checked the text against my work. It matches."
+            />
           )}
           {confirmed && (
             <RequestButton

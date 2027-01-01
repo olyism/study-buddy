@@ -31,3 +31,6 @@ out/
 # Local credentials
 *.pem
 *.key
+
+# Local fictional pilot database
+/.pilot-data/

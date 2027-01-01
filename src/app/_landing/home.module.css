@@ -1,0 +1,346 @@
+@reference "tailwindcss";
+@layer components {
+  .home {
+    --green: #113f34;
+    --leaf: #17634d;
+    --paper: #fffcf4;
+    --sage: #e7f1e6;
+    @apply bg-(--paper) text-(--green) min-h-screen;
+    font:
+      500 17px/1.55 "DM Sans Variable",
+      sans-serif;
+  }
+  .home :is(h1, h2) {
+    font:
+      400 clamp(40px, 4vw, 62px)/1.06 Georgia,
+      "Times New Roman",
+      serif;
+    letter-spacing: -0.047em;
+    @apply m-0 text-balance;
+  }
+  .home p {
+    font-size: clamp(17px, 1.38vw, 21px);
+    @apply text-[#435951];
+    line-height: 1.55;
+  }
+  .home h3 {
+    @apply font-bold text-[25px];
+    letter-spacing: -0.04em;
+    line-height: 1.25;
+    margin: 20px 0 10px;
+  }
+  .home a,
+  .caption span,
+  .note strong,
+  .label {
+    @apply inline-flex items-center gap-[9px];
+  }
+  .home a:hover {
+    @apply underline;
+    text-underline-offset: 5px;
+  }
+  .home :focus-visible {
+    outline: 3px solid #ad561f;
+    outline-offset: 4px;
+  }
+  .bar,
+  .foot,
+  .hero,
+  .week,
+  .steps {
+    width: min(86%, 1250px);
+    @apply m-auto;
+  }
+  .bar,
+  .foot {
+    @apply flex justify-between items-center gap-5 text-[16px] font-[650] text-(--green);
+  }
+  .bar {
+    @apply py-[25px] px-0;
+  }
+  .logo {
+    @apply font-[850];
+    letter-spacing: -0.06em;
+    @apply text-[29px] whitespace-nowrap;
+  }
+  .bar nav {
+    @apply flex;
+    gap: clamp(24px, 3vw, 56px);
+    margin-right: 5%;
+  }
+  .open,
+  .primary {
+    @apply rounded-[99px] justify-center;
+    transition: background 0.18s;
+  }
+  .open {
+    border: 1.5px solid var(--green);
+    @apply py-[11px] px-5.5;
+  }
+  .home .open:hover {
+    @apply bg-(--sage) no-underline;
+  }
+  .hero,
+  .week {
+    @apply grid items-center;
+    grid-template-columns: 49% 51%;
+  }
+  .hero {
+    padding: clamp(36px, 4vw, 72px) 0 clamp(94px, 9vw, 144px);
+  }
+  .hero img {
+    width: 106%;
+    @apply max-w-none;
+    mix-blend-mode: multiply;
+  }
+  .label {
+    @apply text-(--leaf) text-[13px] font-extrabold;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+  }
+  .label svg {
+    @apply text-[#c66816];
+    stroke-width: 2.3;
+  }
+  .hero h1 {
+    font-size: clamp(52px, 5.68vw, 83px);
+    line-height: 1.015;
+    letter-spacing: -0.053em;
+    margin: 22px 0 31px;
+    text-wrap: initial;
+  }
+  .hero em {
+    @apply text-(--leaf) relative whitespace-nowrap;
+  }
+  .hero em svg {
+    @apply w-full;
+    height: 0.2em;
+    @apply absolute;
+    bottom: -0.04em;
+    @apply left-0 text-[#ffaf46];
+  }
+  .hero p {
+    max-width: 24em;
+    width: 94%;
+  }
+  .buttons {
+    @apply flex items-center;
+    gap: clamp(20px, 2.3vw, 45px);
+    @apply mt-8.5 font-bold;
+  }
+  .primary {
+    @apply py-[17px] px-[27px] bg-(--green) text-white;
+  }
+  .home .primary:hover {
+    @apply bg-(--leaf) no-underline;
+  }
+  .home .demo {
+    @apply gap-1;
+    border-bottom: 1px solid currentColor;
+  }
+  .home .demo:hover {
+    @apply no-underline text-(--leaf);
+  }
+  .how {
+    @apply bg-(--sage) relative text-center;
+    padding: 60px 0 90px;
+  }
+  .wave {
+    @apply absolute;
+    bottom: calc(100% - 1px);
+    @apply left-0 w-full;
+    height: 3.2vw;
+    fill: var(--sage);
+  }
+  .how h2,
+  .week h2 {
+    margin: 16px 0 22px;
+  }
+  .steps {
+    @apply grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6%;
+    @apply mt-13.5;
+  }
+  .steps span {
+    @apply grid place-items-center bg-[#ffda86] w-18 h-17;
+    border-radius: 48% 60% 50% 54%;
+    @apply m-auto;
+    transform: rotate(-6deg);
+  }
+  .steps div:nth-child(2) span {
+    @apply bg-[#b6d9cf];
+    transform: rotate(5deg);
+  }
+  .steps div:last-child span {
+    @apply bg-[#ffc6a1];
+  }
+  .steps p {
+    @apply text-[17px];
+    max-width: 34ch;
+    @apply m-auto;
+  }
+  .week {
+    @apply py-[115px] px-0;
+    grid-template-columns: 41% 51%;
+    gap: 8%;
+  }
+  .note {
+    border: 1px solid #dadcd2;
+    @apply bg-white rounded-[23px];
+    box-shadow:
+      0 12px 42px #1a3b2610,
+      8px 9px #e1ecde;
+    padding: clamp(22px, 3vw, 45px);
+  }
+  .caption {
+    @apply flex justify-between items-center gap-1.5 flex-wrap text-(--leaf) text-[14px] font-[650] pb-5;
+    border-bottom: 1px solid #e5e7df;
+  }
+  .caption span {
+    @apply gap-[5px];
+  }
+  .note div:last-child {
+    @apply bg-[#fff5da] rounded-[14px] mt-6 p-5;
+  }
+  .note p {
+    @apply text-[17px];
+  }
+  .faq {
+    border-top: 1px solid #cfdbd2;
+    padding: 84px 0 106px;
+    width: min(86%, 810px);
+    @apply m-auto;
+  }
+  .faq h2 {
+    @apply mb-9 text-center;
+  }
+  .faq > div {
+    border-bottom: 1px solid #cfdbd2;
+  }
+  .faq button {
+    @apply flex items-center justify-between gap-6;
+    font-size: clamp(18px, 2vw, 22px);
+    @apply font-[650] py-5.5 px-0;
+    letter-spacing: -0.025em;
+  }
+
+  .faq svg {
+    @apply shrink-0;
+  }
+
+  .faq p {
+    padding: 0 24px 24px 0;
+    @apply text-[17px];
+  }
+  .foot {
+    @apply max-w-none;
+    border-top: 1px solid #cfdbd2;
+    @apply py-8 px-0;
+  }
+  .foot span {
+    @apply font-medium text-[#52645b] text-[14px];
+  }
+  @media (max-width: 1050px) {
+    .bar,
+    .foot,
+    .hero,
+    .week,
+    .steps {
+      width: 91%;
+    }
+    .buttons {
+      @apply text-[15px];
+    }
+    .primary {
+      @apply py-3.5 px-4.5;
+    }
+    .hero h1 {
+      font-size: 5.85vw;
+    }
+    .hero img {
+      width: 103%;
+    }
+    .bar nav {
+      @apply m-0;
+    }
+  }
+  @media (max-width: 800px) {
+    .bar nav {
+      @apply hidden;
+    }
+    .hero,
+    .week,
+    .steps {
+      grid-template-columns: 1fr;
+      @apply gap-9;
+    }
+    .hero,
+    .week {
+      @apply max-w-137.5;
+    }
+    .hero {
+      @apply text-center;
+      padding: 32px 0 66px;
+    }
+    .hero h1 {
+      font-size: clamp(39px, 10vw, 65px);
+      margin: 16px 0 23px;
+    }
+    .hero img {
+      width: 98%;
+      @apply m-auto;
+    }
+    .hero p {
+      @apply m-auto;
+    }
+    .buttons {
+      @apply justify-center mt-6;
+    }
+    .bar {
+      @apply py-4.5 px-0 gap-2;
+    }
+    .logo {
+      @apply text-[23px] gap-1.5;
+    }
+    .logo svg {
+      @apply w-[35px];
+    }
+    .open {
+      @apply text-[14px] py-[9px] px-3.5;
+    }
+    .how,
+    .week,
+    .faq {
+      @apply py-14.5 px-0;
+    }
+    .foot {
+      @apply flex-col;
+    }
+    .faq,
+    .week,
+    .steps {
+      width: 87%;
+    }
+    .home .label {
+      @apply text-[11px];
+    }
+  }
+  @media (max-width: 390px) {
+    .buttons {
+      @apply gap-3.5 text-[14px] flex-wrap;
+    }
+    .primary {
+      @apply p-[13px];
+    }
+    .open {
+      @apply py-2 px-2.5;
+    }
+    .logo {
+      @apply text-[21px];
+    }
+    .hero h1 {
+      font-size: 10.4vw;
+    }
+  }
+}

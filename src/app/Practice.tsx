@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { Disclosure } from "../components/ui/Disclosure";
+import { Choices } from "../components/ui/Choices";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Camera,
@@ -61,32 +63,23 @@ export function Dashboard({
       <>
         <h1>Make it yours</h1>
         <p>Pick a buddy and a weekly goal. You can change these any time.</p>
-        {(["avatar", "year", "interest", "goal"] as const).map((field, i) => (
+        {(
+          [
+            ["avatar", "Your buddy", avatars],
+            ["year", "School year", [7, 8]],
+            ["interest", "Favourite activity", Object.keys(interests)],
+            ["goal", "Sessions each week", [1, 2, 3, 5, 7]],
+          ] as const
+        ).map(([field, label, options]) => (
           <fieldset key={field}>
-            <legend>
-              {
-                [
-                  "Your buddy",
-                  "School year",
-                  "Favourite activity",
-                  "Sessions each week",
-                ][i]
-              }
-            </legend>
-            <div className="flex flex-wrap gap-2">
-              {[avatars, [7, 8], Object.keys(interests), [1, 2, 3, 5, 7]][
-                i
-              ].map((value) => (
-                <button
-                  className="choice"
-                  aria-pressed={draft[field] === value}
-                  key={value}
-                  onClick={() => setDraft({ ...draft, [field]: value })}
-                >
-                  {value}
-                </button>
-              ))}
-            </div>
+            <legend>{label}</legend>
+            <Choices<string | number>
+              label={label}
+              variant="profile"
+              options={options}
+              value={draft[field]}
+              onChange={(value) => setDraft({ ...draft, [field]: value })}
+            />
           </fieldset>
         ))}
         <div className="actions">
@@ -168,7 +161,11 @@ export function Dashboard({
           </div>
           {p && (
             <div className="goal">
-              <progress value={completed} max={p.goal} />
+              <progress
+                aria-label="Sessions completed this week"
+                value={completed}
+                max={p.goal}
+              />
               {completed} / {p.goal} sessions this week
             </div>
           )}
@@ -246,6 +243,9 @@ export function Dashboard({
 function Exercise({ h, save, home }: Props) {
   const r = h.active!;
   const [feedback, setFeedback] = useState(false);
+  useEffect(() => {
+    document.querySelector<HTMLElement>("#practice h1")?.focus();
+  }, [feedback, r.marks.length]);
   const [invalid, setInvalid] = useState(false);
   const today = sydneyDate();
   const total = size(r);
@@ -253,7 +253,7 @@ function Exercise({ h, save, home }: Props) {
   if (r.marks.length === total)
     return (
       <>
-        <h1>
+        <h1 tabIndex={-1}>
           {r.mode === "Diagnostic"
             ? "Your starting point"
             : "Practice complete"}
@@ -263,16 +263,17 @@ function Exercise({ h, save, home }: Props) {
           up, {recommend(h, today).toLowerCase()}
         </p>
         {r.marks.map((m, i) => (
-          <details className="review" key={i} open={i === total - 1}>
-            <summary>
-              {m.topic} ·{" "}
-              {m.correct ? "Correct" : m.skip ? "Skipped" : "Review"}
-            </summary>
+          <Disclosure
+            className="review"
+            key={i}
+            defaultOpen={i === total - 1}
+            title={`${m.topic} · ${m.correct ? "Correct" : m.skip ? "Skipped" : "Review"}`}
+          >
             {m.question}
             <p>
               Your answer was {m.answer ?? "skipped"}. {m.solution}
             </p>
-          </details>
+          </Disclosure>
         ))}
         <button
           className="primary mt-6"
@@ -293,7 +294,9 @@ function Exercise({ h, save, home }: Props) {
       </div>
       {feedback && last ? (
         <>
-          <h1>{last.correct ? "You got it!" : "Let’s work it out"}</h1>
+          <h1 tabIndex={-1}>
+            {last.correct ? "You got it!" : "Let’s work it out"}
+          </h1>
           <p>{last.question}</p>
           <div className="note">{last.solution}</div>
           <button className="primary" onClick={() => setFeedback(false)}>
@@ -313,19 +316,26 @@ function Exercise({ h, save, home }: Props) {
             answer(Number(v));
           }}
         >
-          <h1>{q.question}</h1>
+          <h1 tabIndex={-1}>{q.question}</h1>
           <label>
             Your answer
             <span className="number">
               <input
                 inputMode="decimal"
                 name="answer"
+                aria-invalid={invalid}
+                aria-describedby={invalid ? "practice-error" : undefined}
+                onChange={() => setInvalid(false)}
                 autoComplete="off"
                 placeholder="Enter a number"
               />
             </span>
           </label>
-          {invalid && <p role="alert">Use a number such as 5 or 2.75.</p>}
+          {invalid && (
+            <p id="practice-error" role="alert">
+              Use a number such as 5 or 2.75.
+            </p>
+          )}
           <div className="actions">
             <button className="primary">Submit answer</button>
             <button type="button" onClick={() => answer(null)}>
