@@ -1,25 +1,38 @@
-# Vercel deployment allowlist
+# Vercel deployments
 
-The live rule is in [Study Buddy → Settings → Build and Deployment → Ignored Build Step](https://vercel.com/oly-sus-projects/study-buddy/settings/build-and-deployment#ignored-build-step). **Behavior** is **Custom**. The dashboard runs this command from the repository root for Git builds on `main` and preview branches.
+## Production from main
+
+[vercel.json](../../vercel.json) disables [automatic Git deployments](https://vercel.com/docs/project-configuration/git-configuration) for `main` only. GitHub evaluates the [Deploy production allowlist](../../.github/workflows/deploy.yml) before any runner requests Vercel credentials. The separate [Checks workflow](../../.github/workflows/checks.yml) runs independently and does not gate deployment.
+
+| Push to main | Expected result |
+| --- | --- |
+| Only README, AGENTS, docs, plans or other unlisted files | Checks only. No Vercel deployment or quota use. |
+| Any change under `src/`, `public/` or `.storybook/` | Production deployment, even with docs in the same push. |
+| Listed dependency, build or deployment files, including the deploy workflow itself | Production deployment. |
+
+Storybook ships with the site through `prebuild`. Tests under `src/` count. Top-level `tests/` and database migrations alone do not deploy the site. Handle migrations separately.
+
+[GitHub path filters](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#git-diff-comparisons) compare the push endpoints. They inspect up to 300 changed files. GitHub can run the workflow unconditionally for pushes over 1,000 commits or diff timeouts. Split large changes and verify the intended SHA deployed. A later docs push does not retry a failed release.
+
+## Credentials and permissions
+
+The [GitHub environment](https://github.com/olyism/study-buddy/settings/environments) named `vercel-production` accepts only the `main` branch. Its variables `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` identify the linked project. The official [Vercel authentication action](https://vercel.com/docs/cli/oidc) exchanges a GitHub OIDC token for a short-lived CLI credential. No stored Vercel token is needed. Vercel builds the checked-out commit remotely using production settings.
+
+The Vercel CLI policy `study-buddy-production` allows `deploy` only on the Study Buddy project. It trusts GitHub Actions pushes for `olyism/study-buddy` on `refs/heads/main`, audience `https://github.com/olyism`, environment `vercel-production` and workflow `olyism/study-buddy/.github/workflows/deploy.yml@refs/heads/main`. Coordinate any rename with the policy and environment rules. Review workflow edits carefully because this job can publish to production.
+
+## Preview branches
+
+Other branches keep Vercel Git integration. The [Ignored Build Step](https://vercel.com/oly-sus-projects/study-buddy/settings/build-and-deployment#ignored-build-step) uses this custom command for Git builds.
 
 ```sh
 [ -n "$VERCEL_GIT_PREVIOUS_SHA" ] && git diff --quiet "$VERCEL_GIT_PREVIOUS_SHA" HEAD -- src/ public/ .storybook/ package.json package-lock.json next.config.mjs postcss.config.mjs tsconfig.json .npmrc .vercelignore vercel.json || exit 1
 ```
 
-Vercel supplies the [last successful deployment SHA for the branch](https://vercel.com/changelog/september-2022-papercuts). Comparing the whole range catches app changes even when the last commit only edits documentation.
+It compares against the branch’s last successful deployment and builds if history is missing. A [canceled build still counts towards quota](https://vercel.com/docs/project-configuration/project-settings). The production path filter avoids this for ordinary docs-only pushes to main. [`.vercelignore`](../../.vercelignore) controls the upload separately.
 
-| Changes since that deployment | Result |
-| --- | --- |
-| Only `README.md`, `AGENTS.md`, `docs/`, `plans/` or other unlisted paths | Skip (exit 0) |
-| Any listed path added, changed or removed, including alongside docs | Build (exit 1) |
-| First deployment, missing SHA, commit outside the [shallow clone](https://vercel.com/docs/builds/configure-a-build) or Git error | Build (exit 1) to avoid missing an app change |
+## Maintenance and recovery
 
-All files under the three listed directories count, including tests under `src/`. Storybook ships with the site through `prebuild`. Top-level `tests/`, CI workflows and database migrations alone skip the web build. Handle migrations separately.
-
-Vercel can show a **Canceled** deployment and count it towards quotas even when the [Ignored Build Step](https://vercel.com/docs/project-configuration/project-settings) skips the build. The existing site stays live. [`.vercelignore`](../../.vercelignore) controls file inclusion separately.
-
-## Change or verify the rule
-
-1. When introducing or renaming a build input, add its path to the live command before pushing. Save and verify the setting, then update the command above. Editing this guide alone has no effect.
-2. To test locally, set `VERCEL_GIT_PREVIOUS_SHA` to a known earlier commit and run the command in a subshell with parentheses around it. Check `echo $?` immediately afterwards. Only committed changes count. For example, at `c124c31`, base `c2ff9af` should skip and base `a3d6e58` should build.
-3. Check [Deployments](https://vercel.com/oly-sus-projects/study-buddy/deployments) after the next docs-only and app pushes. If a build was skipped unexpectedly, check the paths and correct the allowlist. To restore Vercel’s default policy, select **Automatic** and save.
+- Add new build inputs to the workflow paths and the preview command above and in Vercel. Keep deployment-only workflow changes specific to production.
+- Compare [Actions runs](https://github.com/olyism/study-buddy/actions) and [all Vercel deployments](https://vercel.com/oly-sus-projects/study-buddy/deployments), including canceled records. For docs only, expect Checks and no deployment for that SHA. For app changes, expect one successful production job and one Ready deployment.
+- For a failed release, check the environment variables and OIDC policy first. Re-run the failed job only if the commit is still the intended release. Avoid deploying an older revision over a newer one.
+- To revert to Vercel Git builds, remove the deployment workflow and the `main` override together. Confirm Git builds resume, then retire the unused OIDC policy and GitHub environment.

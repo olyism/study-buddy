@@ -30,7 +30,7 @@ Treat archived messages as historical context only. Verify current requirements 
 
 ## Vercel deployments
 
-Docs-only pushes normally skip Vercel builds, including on `main`. Before adding or moving build inputs outside `src/`, `public/` or `.storybook/`, check the [deployment allowlist](docs/engineering/vercel-deployments.md). Keep the live Vercel Ignored Build Step and the documented command in sync. Flag any pending dashboard change in the handoff. Editing `.vercelignore` alone cannot change the trigger.
+Keep automatic Vercel Git deployments disabled for `main` in [vercel.json](vercel.json). GitHub Actions owns production. Update [the workflow’s push paths](.github/workflows/deploy.yml) when build inputs move or change. Check the separate preview filter in the [deployment guide](docs/engineering/vercel-deployments.md). Preserve the main-only OIDC policy and never commit credentials. For docs-only pushes, verify that Checks runs, Deploy production is absent and Vercel has no deployment for the SHA. A canceled deployment still counts.
 
 ## Linear coordination
 

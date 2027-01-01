@@ -16,9 +16,9 @@ Use the [Linear workflow guide](docs/linear.md) to pick up a card, connect a Cod
 
 ## Vercel deployments
 
-Docs-only pushes to `main` normally skip the build. Vercel checks for changes to the app, public assets, Storybook, dependencies and build configuration since the branch’s last successful deployment. Mixed app and docs changes build as usual. The same rule applies to previews.
+Docs-only pushes to `main` normally create no Vercel deployment and use no deployment quota. [Deploy production](.github/workflows/deploy.yml) runs on GitHub Actions when a push changes app code, public assets, Storybook, dependencies or listed build and deployment files. Mixed pushes deploy. [Checks](.github/workflows/checks.yml) runs independently, including on docs-only pushes.
 
-See the [deployment allowlist](docs/engineering/vercel-deployments.md) for exact paths, fallback behaviour and how to update the live setting.
+Other branches keep Vercel previews. See the [deployment guide](docs/engineering/vercel-deployments.md) for filters, short-lived credentials, verification and recovery.
 
 ## Documentation
 
