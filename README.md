@@ -2,9 +2,19 @@
 
 Year 7–8 maths practice with an optional local profile, six-question diagnostic, adaptive five-question sessions and a separate guided percentages lesson. The skill map covers selected NSW Stage 4 foundations in percentages, fractions, decimals, ratios and rates, algebra and geometry. It is a practice sample. A teacher should review coverage and difficulty before broader use.
 
-## Documentation
+## Where work stands
 
-Track the [Foundation Sprint checklist](plans/foundation-sprint.md) or open the [Linear board](https://linear.app/oly-su/project/study-buddy-foundation-sprint-d1183075ed42/issues). Use the same step number for each issue and discussion thread.
+**[Open the Foundation Sprint Kanban board](https://linear.app/oly-su/project/study-buddy-foundation-sprint-d1183075ed42/issues)** · [Milestone progress](https://linear.app/oly-su/project/study-buddy-foundation-sprint-d1183075ed42/overview) · [Repo checklist](plans/foundation-sprint.md)
+
+In Linear, choose **Display options → Board** and set **Columns → Status**. Turn on **Show empty columns** to see the whole workflow. Start with **In Review** to see who needs feedback, then **In Progress** to see who’s working on what. Pick up ready work from **Todo**.
+
+| Backlog | Todo | In Progress | In Review | Done |
+| --- | --- | --- | --- | --- |
+| Waiting for a decision or dependency | Ready to start | Someone is working on it | Feedback needed | Deliverable verified and linked |
+
+Use the [Linear workflow guide](docs/linear.md) to pick up a card, connect a Codex thread and hand work over. Linear tracks live status and ownership. Git tracks deliverables and decisions.
+
+## Documentation
 
 New to Study Buddy? Start with the [founding conversation](docs/threads/2027-01-01-founding-conversation.md) for the two-family pilot and longer-term vision. It records early proposals. Check current product requirements and implementation plans before building.
 

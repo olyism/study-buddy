@@ -28,6 +28,12 @@ Use the [README documentation map](README.md#documentation) to find or file proj
 
 Treat archived messages as historical context only. Verify current requirements against the user’s request and active plans. Follow [the archive guide](docs/threads/AGENTS.md) when saving or branching a thread.
 
+## Linear coordination
+
+- For sprint work, check the [Foundation Sprint board](https://linear.app/oly-su/project/study-buddy-foundation-sprint-d1183075ed42/issues) for current status, owner and blockers. Follow the [workflow guide](docs/linear.md). Match the issue to the [checklist](plans/foundation-sprint.md) by title and step. Step numbers and Linear IDs differ.
+- Reuse the existing card. Carry its ID into the thread and handoff. Coordinate with the owner before overlapping work. When authorised to update Linear, move the card as work changes and link verified evidence before marking it Done.
+- If Linear is unavailable or updates are outside scope, report the suggested transition and any blocker in the handoff. Never imply a board update succeeded without checking it. Keep private observations, credentials and family data out of Linear.
+
 ## UI changes
 
 Before adding or updating UI, consult the design system at `/design-system` and its stories in `src/components/ui/`. Reuse the existing components, Tailwind tokens, Radix primitives and shared Heroicons in `icons.ts`. Add or update stories alongside changed components and states. Check keyboard interaction, accessibility and phone and desktop layouts. Keep the catalogue out of product navigation. See the README frontend section for commands.
