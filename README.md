@@ -49,11 +49,31 @@ The Next.js App Router uses React and Tailwind CSS 4 through PostCSS. Shared [UI
 
 ### Languages
 
-The public site uses static pages under `/en` (Australian English), `/ch` (简体中文) and `/zh` (繁體中文). Each has a pricing page. Set `SITE_URL` to the public origin at build time when moving off the current Vercel domain. Use standard language tags for HTML and alternate links.
+The [locale registry](src/i18n/locales.ts) maps each marketing URL to the language tag used in HTML, alternate links and saved preferences.
 
-An explicit marketing URL always wins. The bare `/` and `/pricing` redirect using the saved choice, then the browser’s Accept-Language header, then English. The selector saves a first-party `study-language` cookie for one year. Opening the app or demo from marketing carries that page’s language into the session. Direct visits to `/app`, `/pilot`, `/parent` and `/learner` use the same preference order without a redirect.
+| Language | Tag | Home | Pricing |
+| --- | --- | --- | --- |
+| Australian English | `en-AU` | `/en` | `/en/pricing` |
+| Simplified Chinese (简体中文) | `zh-Hans` | `/ch` | `/ch/pricing` |
+| Traditional Chinese (繁體中文) | `zh-Hant` | `/zh` | `/zh/pricing` |
 
-Use `translator(locale)` on the server or `useText()` in client components inside the app. Call the returned function with the English message and named values, for example `tr("Year {year}", { year: 8 })`. Add matching messages to both [Chinese dictionaries](src/i18n/). Keep stored values and answer keys language-independent. For a new language, extend [the locale registry](src/i18n/locales.ts), register its dictionary in [messages.ts](src/i18n/messages.ts) and supply the existing report and advisor copy. For a new marketing route, add a page under `src/app/[lang]`, use the shared SEO helper and include any unprefixed entry point in the proxy matcher.
+**How language selection works**
+
+An explicit marketing URL always wins. For `/` and `/pricing`, the [proxy](src/proxy.ts) redirects using the saved choice, then the browser’s `Accept-Language` preferences, then Australian English. The [language selector](src/components/ui/LanguageSelector.tsx) saves a first-party `study-language` cookie for one year. On marketing pages it switches to the same page in the selected language. Use [AppLink](src/app/_landing/AppLink.tsx) when linking into the app so the current language carries over.
+
+The [app layout](src/app/AppLayout.tsx) uses the same preference order for `/app`, `/pilot`, `/parent` and `/learner`. These URLs stay unprefixed. Switching languages updates the page in place and preserves progress. The preference belongs to the browser, so a parent and learner on separate devices can choose independently.
+
+**Writing and translating copy**
+
+Use `const tr = translator(locale)` on the server or `const tr = useText()` in a client component under `LanguageProvider`. The English message is the key. For example, `tr("Year {year}", { year: 8 })` renders as “8 年级” or “8 年級”. When adding or changing a key, update both [Simplified Chinese](src/i18n/zh-Hans.json) and [Traditional Chinese](src/i18n/zh-Hant.json). Translate whole sentences so each language can reorder named values. Keep stored answers, progress and identifiers language-independent.
+
+Write Simplified Chinese for mainland readers and Traditional Chinese for Taiwan readers. Use familiar local terms such as 登录、账号、设备 and 登入、帳號、裝置. Address parents respectfully with 您 and speak directly to learners with 你. For sign-in, pairing and recovery messages, tell the reader what to do next.
+
+**Extending and checking the setup**
+
+- For a new marketing page, add a static route under `src/app/[lang]`, use the shared `seo()` helper for canonical and alternate URLs and add its bare path to the proxy matcher. Set `SITE_URL` to the public origin at build time when moving off the current Vercel domain.
+- For a new language, extend the locale registry, register its dictionary in [messages.ts](src/i18n/messages.ts) and add [report and advisor copy](src/content/report.ts).
+- Run `npm test` for dictionary and lesson checks. After `npm run build`, run `npx playwright test tests/languages.spec.ts tests/family-languages.spec.ts` for routing, language switching and family access. The family tests use separate browser contexts and mocked sessions.
 
 ### Design system
 

@@ -32,6 +32,14 @@ Treat archived messages as historical context only. Verify current requirements 
 
 Before adding or updating UI, consult the design system at `/design-system` and its stories in `src/components/ui/`. Reuse the existing components, Tailwind tokens, Radix primitives and shared Heroicons in `icons.ts`. Add or update stories alongside changed components and states. Check keyboard interaction, accessibility and phone and desktop layouts. Keep the catalogue out of product navigation. See the README frontend section for commands.
 
+## Localization
+
+- Follow [Languages](README.md#languages) and the [locale registry](src/i18n/locales.ts). Only marketing URLs use language prefixes. Keep `/en` for Australian English, `/ch` for Simplified Chinese and `/zh` for Traditional Chinese. Keep `/app`, `/pilot`, `/parent` and `/learner` unprefixed.
+- Reuse `LanguageSelector`, `AppLink` for links from marketing into the app, and the shared language detection logic. Preserve the selected language and current activity when switching languages.
+- Use `translator(locale)` on the server and `useText()` in client components. Update both Chinese dictionaries in `src/i18n/` with every English message change, including metadata, accessible labels, validation and errors. Translate complete messages with named placeholders. Keep stored data and answer keys independent of display language.
+- Review both versions in context. Use natural mainland Mandarin for Simplified Chinese and Taiwan Mandarin for Traditional Chinese. Match existing terms, address parents with 您 and learners with 你, and give clear recovery steps.
+- Run the [language checks](README.md#languages) after translation or routing changes. For family flows, check sign-in, device pairing, errors and revocation in both Chinese versions.
+
 ## Family access
 
 - Read [Family access](docs/engineering/family-access.md) before changing authentication, pairing, sessions or permissions. Keep the parent and learner entry points at `/parent` and `/learner`. The fictional `/pilot` sandbox has separate storage and credentials.
