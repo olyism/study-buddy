@@ -39,13 +39,21 @@ The weekly report supports Simplified Chinese, Traditional Chinese and Australia
 
 The Study Buddy production domain uses the Vercel Function’s OIDC token and a SHA-256 verifier for a randomly generated 192-bit family code. Only the verifier is stored in source. Other deployments default to AI off. To rotate the production code or enable a separate deployment, set a random server-only `STUDY_BUDDY_AI_CODE` of at least 16 characters and supply `AI_GATEWAY_API_KEY` or Vercel deployment OIDC credentials. Use .env.local for local development or the project environment settings on Vercel, then restart or redeploy. To disable AI, explicitly set STUDY_BUDDY_AI_CODE to disabled and redeploy. Removing that variable restores the production pilot code. Give the access code only to participating parents. Gateway use may cost money. Configure spend limits and check the provider’s privacy and retention terms before enabling it for families. The shared code is a pilot access gate and does not verify parental identity.
 
-Each AI request requires parent consent and the code. The site sends a resized JPEG for transcription. The student reviews and corrects the text before marking. Marking sends only that confirmed text, year and interest to the model. Parent advice sends the selected language and six pairs of recent correct and attempted counts. Requests use OpenAI GPT-4.1 mini via Vercel AI Gateway. The app does not persist uploads, transcripts, AI responses or codes. Providers may retain request data. Use anonymous examples without names or faces and check AI feedback for errors.
+Each AI request requires parent consent and the code. The site sends a resized JPEG for transcription. The student reviews and corrects the text before marking. Marking sends only that confirmed text, year, interest and selected language to the model. Parent advice sends the selected language and six pairs of recent correct and attempted counts. Requests use OpenAI GPT-4.1 mini via Vercel AI Gateway. The app does not persist uploads, transcripts, AI responses or codes. Providers may retain request data. Use anonymous examples without names or faces and check AI feedback for errors.
 
 The automated tests mock AI responses. For a live smoke test use a synthetic handwritten sum, correct its transcription, confirm it, request marking, then try parent advice in each language.
 
 ## Frontend
 
 The Next.js App Router uses React and Tailwind CSS 4 through PostCSS. Shared [UI components](src/components/ui/) use Radix primitives for selection, disclosure, dialogs and destructive confirmations. Use native links, buttons and form fields for standard browser actions. Use Tailwind utilities in JSX or in the component layer with `@apply`. CSS Modules scope route-specific layouts, responsive rules and artwork. Controls with `data-ui` supply their own button styling and inherit the global focus outline.
+
+### Languages
+
+The public site uses static pages under `/en` (Australian English), `/ch` (简体中文) and `/zh` (繁體中文). Each has a pricing page. Set `SITE_URL` to the public origin at build time when moving off the current Vercel domain. Use standard language tags for HTML and alternate links.
+
+An explicit marketing URL always wins. The bare `/` and `/pricing` redirect using the saved choice, then the browser’s Accept-Language header, then English. The selector saves a first-party `study-language` cookie for one year. Opening the app or demo from marketing carries that page’s language into the session. Direct visits to `/app`, `/pilot`, `/parent` and `/learner` use the same preference order without a redirect.
+
+Use `translator(locale)` on the server or `useText()` in client components inside the app. Call the returned function with the English message and named values, for example `tr("Year {year}", { year: 8 })`. Add matching messages to both [Chinese dictionaries](src/i18n/). Keep stored values and answer keys language-independent. For a new language, extend [the locale registry](src/i18n/locales.ts), register its dictionary in [messages.ts](src/i18n/messages.ts) and supply the existing report and advisor copy. For a new marketing route, add a page under `src/app/[lang]`, use the shared SEO helper and include any unprefixed entry point in the proxy matcher.
 
 ### Design system
 

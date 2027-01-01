@@ -24,11 +24,13 @@
     @apply flex items-center gap-2.5;
   }
   .bar {
-    @apply grid;
-    grid-template-columns: 1fr auto;
+    @apply flex-wrap gap-1.5;
     @apply max-w-325 w-full my-0 mx-auto;
   }
 
+  .bar :global(.brand) {
+    margin-right: auto;
+  }
   .shell a {
     @apply text-(--purple) inline-flex items-center font-[750] gap-2 min-h-11;
   }
@@ -213,7 +215,6 @@
       padding: 14px 18px 22px;
     }
     .bar {
-      grid-template-columns: 1fr auto;
       @apply gap-3;
     }
     .controls {

@@ -1,0 +1,21 @@
+@reference "tailwindcss";
+.root {
+  @apply relative inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full text-sm font-bold hover:bg-black/5;
+}
+.root:focus-within {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+.root select {
+  @apply absolute inset-0 size-full cursor-pointer opacity-0;
+}
+@media (max-width: 639px) {
+  .root span {
+    display: none;
+  }
+}
+@media (min-width: 640px) {
+  .root {
+    @apply px-2;
+  }
+}

@@ -11,7 +11,7 @@ export default {
     (Story) => (
       <div className={s.home}>
         <div className={styles.guide}>
-          <Wordmark />
+          <Wordmark locale="en-AU" />
           <Story />
         </div>
       </div>

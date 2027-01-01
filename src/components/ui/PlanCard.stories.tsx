@@ -22,3 +22,9 @@ type Story = StoryObj<typeof meta>;
 export const Free: Story = { args: { plan: "Free" } };
 export const Together: Story = { args: { plan: "Together" } };
 export const TeacherPremium: Story = { args: { plan: "Teacher Premium" } };
+export const SimplifiedChinese: Story = {
+  args: { plan: "Together", locale: "zh-Hans" },
+};
+export const TraditionalChinese: Story = {
+  args: { plan: "Teacher Premium", locale: "zh-Hant" },
+};

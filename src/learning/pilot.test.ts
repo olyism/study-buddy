@@ -61,3 +61,15 @@ it("clears the comparison on withdrawal and both roles on reset", () => {
   expect(parentView(s)).toEqual(parentView(run({ plan: "Offer help" })));
   expect(move(s, "reset")).toEqual(start());
 });
+
+it("only translates approved details while sharing is active", () => {
+  const state = run(...full, { plan: "Offer help" });
+  expect(parentView(state).translatedNotes?.["zh-Hant"]).toContain("12 分鐘");
+  const changed = move(state, { toggle: "rehearsal" });
+  expect(parentView(changed).translatedNotes).toBeUndefined();
+  const approved = move(changed, "approve");
+  const translations = parentView(approved).translatedNotes;
+  expect(translations?.["zh-Hans"]).toContain("30 枚蓝色徽章");
+  expect(JSON.stringify(translations)).not.toContain("12");
+  expect(parentView(move(approved, "private")).translatedNotes).toBeUndefined();
+});

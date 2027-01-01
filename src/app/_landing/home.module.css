@@ -56,7 +56,7 @@
     @apply flex justify-between items-center gap-5 text-[16px] font-[650] text-(--green);
   }
   .bar {
-    @apply py-[25px] px-0;
+    @apply py-[25px] px-0 flex-wrap;
   }
   .logo {
     @apply font-[850];
@@ -278,7 +278,7 @@
       width: 103%;
     }
   }
-  @media (max-width: 900px) {
+  @media (max-width: 1150px) {
     .bar nav {
       @apply hidden;
     }
@@ -369,6 +369,30 @@
     }
     .hero h1 {
       font-size: 10.4vw;
+    }
+  }
+
+  .home:lang(zh) :is(h1, h2) {
+    letter-spacing: normal;
+    line-height: 1.22;
+  }
+  @media (max-width: 530px) {
+    .bar {
+      width: 94%;
+      column-gap: 4px;
+    }
+    .bar .open svg {
+      display: none;
+    }
+    .bar .logo {
+      font-size: 18px;
+      gap: 3px;
+    }
+    .bar .logo svg {
+      width: 26px;
+    }
+    .bar .open {
+      padding: 8px;
     }
   }
 }

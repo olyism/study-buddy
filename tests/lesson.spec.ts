@@ -44,6 +44,7 @@ for (const stretch of [false, true])
     await expect(page.getByText("You got it!")).toBeVisible();
     await audit(page, "success");
     await click("Parent view");
+    await click("简体中文");
     await expect(page.getByText("本次学习小结")).toBeVisible();
     await audit(page, "summary");
     await click("繁體中文");

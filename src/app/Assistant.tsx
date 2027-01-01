@@ -1,3 +1,5 @@
+import { languages } from "../i18n/locales";
+import { useText, useLanguage } from "../i18n/Language";
 import { Disclosure } from "../components/ui/Disclosure";
 import { CheckOption } from "../components/ui/Choices";
 import { useEffect, useState } from "react";
@@ -15,8 +17,8 @@ const words = {
     "Checking…",
   ],
   "zh-Hans": [
-    "家长 AI 顾问",
-    "我是家长，同意本次通过 Vercel AI Gateway 将六个主题的分数和语言发送给 OpenAI。服务商可能保留数据。请核实 AI 建议。",
+    "给家长的 AI 建议",
+    "我是家长，同意本次通过 Vercel AI Gateway 将六个主题的答对题数、总题数和所选语言发送给 OpenAI。服务商可能会保留这些数据。采纳 AI 的建议前，请先核实。",
     "家庭访问码",
     "获取建议",
     "AI 尚未启用，需由网站管理员设置。",
@@ -24,8 +26,8 @@ const words = {
     "检查中…",
   ],
   "zh-Hant": [
-    "家長 AI 顧問",
-    "我是家長，同意本次透過 Vercel AI Gateway 將六個主題的分數和語言傳送給 OpenAI。服務商可能保留資料。請核實 AI 建議。",
+    "給家長的 AI 建議",
+    "我是家長，同意這次透過 Vercel AI Gateway 將六個單元的答對題數、總題數和選用的語言傳送給 OpenAI。服務業者可能會保留這些資料。採用 AI 的建議前，請先確認內容是否正確。",
     "家庭存取碼",
     "取得建議",
     "AI 尚未啟用，需由網站管理員設定。",
@@ -157,6 +159,8 @@ export function Homework({
   home: () => void;
   profile?: Profile;
 }) {
+  const tr = useText();
+  const { locale } = useLanguage();
   const enabled = useAvailability();
   const [image, setImage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -169,29 +173,32 @@ export function Homework({
     confirm(false);
     setResult("");
   }
-  const consent =
-    " to OpenAI via Vercel AI Gateway for this request. Providers may retain data.";
+  const consent = tr(
+    " to OpenAI via Vercel AI Gateway for this request. Providers may retain data.",
+  );
   return (
     <section className="ai">
-      <h1>Homework check</h1>
+      <h1>{tr("Homework check")}</h1>
       {enabled !== true ? (
         <>
           <p>
             {enabled === false
-              ? "AI homework checking is currently off. You can still practise all six topics and see worked solutions."
-              : words["en-AU"][6]}
+              ? tr(
+                  "AI homework checking is currently off. You can still practise all six topics and see worked solutions.",
+                )
+              : words[locale][6]}
           </p>
-          <button onClick={home}>Back to dashboard</button>
+          <button onClick={home}>{tr("Back to dashboard")}</button>
         </>
       ) : (
         <>
           <p>
-            With a parent, photograph one maths problem and your working, or
-            type them below. Leave out names, faces and school details. Nothing
-            is saved to your history.
+            {tr(
+              "With a parent, photograph one maths problem and your working, or type them below. Leave out names, faces and school details. Nothing is saved to your history.",
+            )}
           </p>
           <label>
-            Take or choose a photo
+            {tr("Take or choose a photo")}
             <input
               className="field"
               type="file"
@@ -215,7 +222,7 @@ export function Homework({
             />
           </label>
           {invalid && (
-            <p role="alert">Try a smaller JPEG or PNG under 12 MB.</p>
+            <p role="alert">{tr("Try a smaller JPEG or PNG under 12 MB.")}</p>
           )}
           {image && (
             <>
@@ -223,22 +230,25 @@ export function Homework({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={image}
-                alt="Your exercise"
+                alt={tr("Your exercise")}
                 className="max-h-72 mx-auto"
               />
               {!work && (
                 <RequestButton
+                  locale={locale}
                   key={image.slice(-100)}
                   payload={{ task: "read", image }}
-                  label="Read handwriting"
-                  notice={"I’m a parent and agree to send this photo" + consent}
+                  label={tr("Read handwriting")}
+                  notice={
+                    tr("I’m a parent and agree to send this photo") + consent
+                  }
                   receive={edit}
                 />
               )}
             </>
           )}
           <label>
-            Question, working and answer
+            {tr("Question, working and answer")}
             <textarea
               rows={4}
               maxLength={1500}
@@ -251,33 +261,41 @@ export function Homework({
             <CheckOption
               checked={confirmed}
               onChange={confirm}
-              label="I checked the text against my work. It matches."
+              label={tr("I checked the text against my work. It matches.")}
             />
           )}
           {confirmed && (
             <RequestButton
+              locale={locale}
               payload={{
                 task: "mark",
+                locale,
                 confirmed,
                 work,
                 year: profile.year,
                 interest: profile.interest,
               }}
-              label="Check my work"
+              label={tr("Check my work")}
               notice={
-                `I’m a parent and agree to send the confirmed text, Year ${profile.year} and ${profile.interest}` +
-                consent
+                tr(
+                  "I’m a parent and agree to send the confirmed text, Year {year}, {interest} and language ({language})",
+                  {
+                    year: profile.year,
+                    interest: tr(profile.interest),
+                    language: languages[locale].name,
+                  },
+                ) + consent
               }
               receive={setResult}
             />
           )}
           {result && (
             <div className="note" role="status">
-              AI feedback · Check with a teacher
+              {tr("AI feedback · Check with a teacher")}
               <p className="whitespace-pre-wrap">{result}</p>
             </div>
           )}
-          <button onClick={home}>Back to dashboard</button>
+          <button onClick={home}>{tr("Back to dashboard")}</button>
         </>
       )}
     </section>

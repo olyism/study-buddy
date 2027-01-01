@@ -1,4 +1,3 @@
-export const metadata = { title: "Family demo · Study Buddy" };
 import Entry from "./Entry";
 import Pilot from "./Pilot";
 export default async function Page({

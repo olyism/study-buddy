@@ -61,7 +61,7 @@ export function ConfirmAction({
   description,
   action,
   cancel = "Cancel",
-  lang = "en-AU",
+  lang,
   onConfirm,
 }: {
   trigger: ReactElement;

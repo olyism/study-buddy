@@ -1,4 +1,5 @@
 "use client";
+import { useText } from "../../i18n/Language";
 import { useState } from "react";
 import { ArrowRight, Family } from "./icons";
 import s from "../../app/pilot/pilot.module.css";
@@ -14,8 +15,26 @@ export function FamilyLogin({
   busy: boolean;
   onLogin: (fields: Record<string, string>) => void;
 }) {
+  const tr = useText();
   return (
     <form
+      onInvalid={(event) => {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement)) return;
+        const messages: Record<string, string> = {
+          email: tr("Enter a valid email address."),
+          password: change
+            ? tr("Enter your temporary password.")
+            : tr("Enter your password."),
+          newPassword: tr("Choose a new password of at least 12 characters."),
+          code: tr("Enter your pairing code."),
+        };
+        input.setCustomValidity(messages[input.name] ?? "");
+      }}
+      onInput={(event) => {
+        if (event.target instanceof HTMLInputElement)
+          event.target.setCustomValidity("");
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         const form = new FormData(e.currentTarget);
@@ -27,7 +46,7 @@ export function FamilyLogin({
       {parent ? (
         <>
           <label className={s.answer + " flex-col items-start"}>
-            Email address
+            {tr("Email address")}
             <input
               className="w-full"
               type="email"
@@ -37,7 +56,7 @@ export function FamilyLogin({
             />
           </label>
           <label className={s.answer + " flex-col items-start"}>
-            {change ? "Temporary password" : "Password"}
+            {change ? tr("Temporary password") : tr("Password")}
             <input
               className="w-full"
               type="password"
@@ -48,7 +67,7 @@ export function FamilyLogin({
           </label>
           {change && (
             <label className={s.answer + " flex-col items-start"}>
-              New password (12+ characters)
+              {tr("New password (12+ characters)")}
               <input
                 className="w-full"
                 type="password"
@@ -62,7 +81,7 @@ export function FamilyLogin({
         </>
       ) : (
         <label className={s.answer + " flex-col items-start"}>
-          One-time pairing code
+          {tr("One-time pairing code")}
           <input
             className="w-full"
             autoComplete="one-time-code"
@@ -77,10 +96,10 @@ export function FamilyLogin({
       <div className={s.actions}>
         <button className={s.primary} disabled={busy}>
           {change
-            ? "Save password and sign in"
+            ? tr("Save password and sign in")
             : parent
-              ? "Sign in"
-              : "Pair device"}{" "}
+              ? tr("Sign in")
+              : tr("Pair device")}{" "}
           <ArrowRight width={20} aria-hidden />
         </button>
       </div>
@@ -99,24 +118,29 @@ export function FamilyDevices({
   code: string;
   manage: (op: "pair" | "revoke") => void;
 }) {
-  const [copied, setCopied] = useState(false);
+  const tr = useText();
+  const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle");
   return (
     <section
-      aria-label="Account and family"
+      aria-label={tr("Account & family")}
       className="mt-9 border-t border-current/20 pt-6"
     >
       <h2 className="flex items-center gap-2">
         <Family width={24} aria-hidden />
-        Account &amp; family
+        {tr("Account & family")}
       </h2>
       <p>
         {paired
-          ? "One learner device is connected. Pairing another will sign it out."
-          : "Open /learner on the learner’s device, then enter a code below."}
+          ? tr(
+              "One learner device is connected. Pairing another will sign it out.",
+            )
+          : tr(
+              "Open /learner on the learner’s device, then enter a code below.",
+            )}
       </p>
       {code && (
         <div className={s.note} role="status">
-          <strong>One-time code · valid for 10 minutes</strong>
+          <strong>{tr("One-time code · valid for 10 minutes")}</strong>
           <code className="block select-all break-all py-2 text-xl">
             {code}
           </code>
@@ -124,14 +148,19 @@ export function FamilyDevices({
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(code);
-                setCopied(true);
+                setCopy("copied");
               } catch {
-                setCopied(false);
+                setCopy("failed");
               }
             }}
           >
-            {copied ? "Copied" : "Copy code"}
+            {copy === "copied" ? tr("Copied") : tr("Copy code")}
           </button>
+          {copy === "failed" && (
+            <p>
+              {tr("Couldn’t copy the code. Select it and copy it manually.")}
+            </p>
+          )}
         </div>
       )}
       <div className={s.actions}>
@@ -139,14 +168,14 @@ export function FamilyDevices({
           className={s.primary}
           disabled={busy}
           onClick={() => {
-            setCopied(false);
+            setCopy("idle");
             manage("pair");
           }}
         >
-          {code ? "Replace code" : "Create pairing code"}
+          {code ? tr("Replace code") : tr("Create pairing code")}
         </button>
         <button disabled={busy} onClick={() => manage("revoke")}>
-          Revoke device and codes
+          {tr("Revoke device and codes")}
         </button>
       </div>
     </section>

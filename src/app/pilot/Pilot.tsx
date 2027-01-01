@@ -1,4 +1,8 @@
 "use client";
+import type { PlainMessage } from "../../i18n/messages";
+import { useText } from "../../i18n/Language";
+import { LanguageSelector } from "../../components/ui/LanguageSelector";
+
 import * as Toggle from "@radix-ui/react-toggle";
 import { useEffect, useCallback, useRef, useState } from "react";
 import {
@@ -35,26 +39,29 @@ function Parent({
   view: ReturnType<typeof parentView>;
   choose: (p: (typeof plans)[number]) => void;
 }) {
+  const tr = useText();
   const { update, plan, note, after } = view;
   return (
     <>
-      <span className={s.tag}>Tutor update</span>
-      <h1>“{update}”</h1>
+      <span className={s.tag}>{tr("Tutor update")}</span>
+      <h1>{tr("“{update}”", { update: tr.content(update) })}</h1>
       {plan && (
         <p>
-          Your original plan · <b>{plan}</b>
+          {tr("Your original plan ·")} <b>{tr(plan)}</b>
         </p>
       )}
       {note && (
         <div className={s.note} role="status">
-          <strong>Shared with you</strong>
-          <p>{note}</p>
+          <strong>{tr("Shared with you")}</strong>
+          <p>{view.translatedNotes?.[tr.locale] ?? note}</p>
         </div>
       )}
       {(!plan || note) && (
         <>
           <h2>
-            {note ? "What will you do now?" : "What would you do tonight?"}
+            {note
+              ? tr("What will you do now?")
+              : tr("What would you do tonight?")}
           </h2>
           <div className={s.actions}>
             {plans.map((p) => (
@@ -64,7 +71,7 @@ function Parent({
                 onClick={() => choose(p)}
               >
                 {after === p && <Check size={18} />}
-                {p}
+                {tr(p)}
               </Toggle.Root>
             ))}
           </div>
@@ -73,10 +80,10 @@ function Parent({
       <p role="status">
         {after
           ? after === plan
-            ? "You kept your plan."
-            : `You changed your plan to “${after}”.`
+            ? tr("You kept your plan.")
+            : tr("You changed your plan to “{plan}”.", { plan: tr(after) })
           : plan && !note
-            ? "Plan selected."
+            ? tr("Plan selected.")
             : ""}
       </p>
     </>
@@ -98,11 +105,13 @@ export default function Pilot({
   const [change, setChange] = useState(false);
   const [code, setCode] = useState("");
 
+  const tr = useText();
   const parent = role === "parent";
   const [snapshot, setSnapshot] = useState<Snapshot>();
+  const signedIn = !!snapshot;
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<PlainMessage | "">("");
   const pending = useRef(false);
   const sequence = useRef(0);
   const reading = useRef(false);
@@ -151,21 +160,63 @@ export default function Pilot({
           if (op === "login") setChange(!!data.change);
           setSnapshot(undefined);
           setPrivate(false);
-          if (op !== "read") setError(data.error ?? "");
+          if (!family) {
+            if (op !== "read")
+              setError(
+                "Check your code and sign-in page. Demo codes expire after seven days.",
+              );
+          } else if (op === "login") {
+            if (!parent)
+              setError(
+                "Check your pairing code or ask your parent for a new one.",
+              );
+            else if (!data.change)
+              setError(
+                "Check your sign-in details or ask for a fresh invitation.",
+              );
+            else if (
+              data.error === "Choose a different password and try again."
+            )
+              setError("Choose a different password and try again.");
+            else setError("Choose a new password of at least 12 characters.");
+          } else if (signedIn) {
+            setError(
+              parent
+                ? "Please sign in again to continue."
+                : "This device is no longer connected. Ask your parent for a new pairing code.",
+            );
+          }
           return;
         }
-        if (!res.ok && res.status !== 409) throw Error();
+        if (!res.ok && res.status !== 409) {
+          if (!family) throw Error();
+          setCode("");
+          setSnapshot(undefined);
+          setError(
+            res.status === 403
+              ? "This action isn’t available for your account."
+              : res.status === 400
+                ? "Check the information you entered and try again."
+                : "Family access is unavailable.",
+          );
+          return;
+        }
         if (family && parent && !data.pairing) setCode("");
         setSnapshot(data);
         setChange(false);
-        if (op !== "read" || res.status === 409) setError(data.error ?? "");
+        if (res.status === 409)
+          setError("This view changed. Please review it and try again.");
+        else if (op !== "read") setError("");
         if (op === "move" && res.ok) setPrivate(fields.event === "private");
         if (data.view.approval) setPrivate(false);
       } catch {
         if (current !== sequence.current) return;
+        setCode("");
         setSnapshot(undefined);
         setError(
-          "Couldn’t reach the demo. Reload to check your latest progress.",
+          family
+            ? "Couldn’t connect to your family account. Please reload and try again."
+            : "Couldn’t reach the demo. Reload to check your latest progress.",
         );
       } finally {
         if (op === "read") reading.current = false;
@@ -176,9 +227,8 @@ export default function Pilot({
         if (current === sequence.current) setLoading(false);
       }
     },
-    [role, family, parent],
+    [role, family, parent, signedIn],
   );
-  const signedIn = !!snapshot;
   useEffect(() => {
     const sync = () => {
       if (!document.hidden) void request("read");
@@ -211,6 +261,15 @@ export default function Pilot({
   const arrow = <ArrowRight size={21} />;
   return (
     <div className={s.shell} data-parent={parent} aria-busy={busy}>
+      <title>
+        {family
+          ? parent
+            ? tr("Parent · Study Buddy")
+            : tr("Learner · Study Buddy")
+          : parent
+            ? tr("Parent demo · Study Buddy")
+            : tr("Learner demo · Study Buddy")}
+      </title>
       <div role="banner" className={s.bar}>
         <div className="brand">
           <span>
@@ -218,46 +277,51 @@ export default function Pilot({
           </span>
           Study Buddy
         </div>
+        <LanguageSelector />
         {snapshot ? (
           <div className={s.controls}>
             {!parent && (
               <button disabled={busy} onClick={() => send("reset")}>
                 <RotateCcw size={17} />
-                Reset
+                {tr("Reset")}
               </button>
             )}
             <button disabled={busy} onClick={() => request("logout")}>
               <LogOut size={17} />
-              Sign out
+              {tr("Sign out")}
             </button>
           </div>
         ) : family ? (
-          <span className="text-sm font-bold">Invite only</span>
+          <span className="text-sm font-bold">{tr("Invite only")}</span>
         ) : (
-          <Link href="/pilot">Demo setup</Link>
+          <Link href="/pilot">{tr("Demo setup")}</Link>
         )}
       </div>
       <div className={s.center}>
-        <div role="region" aria-label="Demo progress" className={s.strip}>
+        <div
+          role="region"
+          aria-label={family ? tr("Family activity") : tr("Demo progress")}
+          className={s.strip}
+        >
           <strong>
             <span />
-            {family ? "Family account · sample work" : "Fictional demo"}
+            {family ? tr("Family account · sample work") : tr("Fictional demo")}
           </strong>
           <span>
             {!snapshot
               ? parent
-                ? "Parent"
-                : "Learner"
+                ? tr("Parent")
+                : tr("Learner")
               : parent
-                ? "Family view"
+                ? tr("Family view")
                 : scene !== "invite" && task === "badges"
-                  ? "Day 1 · Schoolwork"
-                  : "Day 5 · Follow-up"}
+                  ? tr("Day 1 · Schoolwork")
+                  : tr("Day 5 · Follow-up")}
           </span>
         </div>
         <main ref={heading} className={home ? s.home : s.card}>
           {loading ? (
-            <h1>Opening Study Buddy…</h1>
+            <h1>{tr("Opening Study Buddy…")}</h1>
           ) : !snapshot ? (
             <>
               <div className={s.cover}>
@@ -271,20 +335,25 @@ export default function Pilot({
               </div>
               <div className={s.copy}>
                 <h1>
-                  {parent ? "Parent" : "Learner"} <em>sign-in</em>
+                  {parent ? tr("Parent") : tr("Learner")}
+                  {tr.locale === "en-AU" ? " " : ""}
+                  <em>{tr("sign-in")}</em>
                 </h1>
                 <p>
                   {parent
-                    ? "See what your learner has chosen to share."
-                    : "Pick up your maths session where you left off."}
+                    ? tr("See what your learner has chosen to share.")
+                    : tr("Pick up your maths session where you left off.")}
                 </p>
                 {family ? (
-                  <FamilyLogin
-                    parent={parent}
-                    change={change}
-                    busy={busy}
-                    onLogin={(fields) => request("login", fields)}
-                  />
+                  <>
+                    {error && <p role="alert">{tr(error)}</p>}
+                    <FamilyLogin
+                      parent={parent}
+                      change={change}
+                      busy={busy}
+                      onLogin={(fields) => request("login", fields)}
+                    />
+                  </>
                 ) : (
                   <form
                     onSubmit={(e) => {
@@ -296,7 +365,7 @@ export default function Pilot({
                   >
                     <label className={s.answer + " flex-col items-start"}>
                       <span className="text-sm font-bold">
-                        {parent ? "Parent code" : "Learner code"}
+                        {parent ? tr("Parent code") : tr("Learner code")}
                       </span>
                       <input
                         className="w-full"
@@ -310,9 +379,9 @@ export default function Pilot({
                     </label>
                     <div className={s.actions}>
                       <button disabled={busy} className={s.primary}>
-                        Sign in {arrow}
+                        {tr("Sign in")} {arrow}
                       </button>
-                      <Link href="/pilot">Get demo codes</Link>
+                      <Link href="/pilot">{tr("Get demo codes")}</Link>
                     </div>
                   </form>
                 )}
@@ -338,27 +407,26 @@ export default function Pilot({
                     <Art />
                   </div>
                   <div className={s.copy}>
-                    <span className={s.tag}>
-                      Year 8 maths &nbsp; · &nbsp; Ratios
-                    </span>
+                    <span className={s.tag}>{tr("Year 8 maths · Ratios")}</span>
                     <h1>
-                      My badges
+                      {tr("My badges")}
                       <br />
-                      <em>question</em>
+                      <em>{tr("question")}</em>
                     </h1>
                     <p>
-                      Split the tour merch before the show. Ready to give it a
-                      go?
+                      {tr(
+                        "Split the tour merch before the show. Ready to give it a go?",
+                      )}
                     </p>
                     <div className={s.actions}>
                       <button
                         className={s.primary}
                         onClick={() => send("choose")}
                       >
-                        Start question {arrow}
+                        {tr("Start question")} {arrow}
                       </button>
                       <button className={s.plain} onClick={() => send("pass")}>
-                        Pass
+                        {tr("Pass")}
                       </button>
                     </div>
                   </div>
@@ -367,10 +435,11 @@ export default function Pilot({
               {scene === "question" && (
                 <>
                   <span className={s.tag}>
-                    {task === "badges" ? "Tour badges" : "Rehearsal"} · Ratios
+                    {task === "badges" ? tr("Tour badges") : tr("Rehearsal")}{" "}
+                    {tr("· Ratios")}
                   </span>
-                  <h1>{item.title}</h1>
-                  <p>{item.question}</p>
+                  <h1>{tr(item.title)}</h1>
+                  <p>{tr(item.question)}</p>
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
@@ -382,32 +451,40 @@ export default function Pilot({
                     }}
                   >
                     <label className={s.answer}>
-                      <span className="text-sm">Your answer</span>
+                      <span className="text-sm">{tr("Your answer")}</span>
                       <input
                         required
                         name="answer"
-                        aria-label="Your answer"
+                        aria-label={tr("Your answer")}
+                        onInvalid={(e) =>
+                          e.currentTarget.setCustomValidity(
+                            e.currentTarget.validity.valueMissing
+                              ? tr("Enter your answer.")
+                              : tr("Enter a positive number or zero"),
+                          )
+                        }
+                        onInput={(e) => e.currentTarget.setCustomValidity("")}
                         inputMode="decimal"
                         pattern="[0-9]+([.][0-9]+)?"
-                        title="Enter a positive number or zero"
+                        title={tr("Enter a positive number or zero")}
                         maxLength={9}
                         aria-describedby="answer-unit"
                       />
-                      <span id="answer-unit">{item.unit}</span>
+                      <span id="answer-unit">{tr(item.unit)}</span>
                     </label>
                     {hint && (
                       <div role="status" className={s.note}>
-                        {item.hint}
+                        {tr(item.hint)}
                       </div>
                     )}
                     <div className={s.actions}>
                       <button className={s.primary}>
-                        Check answer {arrow}
+                        {tr("Check answer")} {arrow}
                       </button>
                       {!hint && (
                         <button type="button" onClick={() => send("hint")}>
                           <Lightbulb size={18} />
-                          Hint
+                          {tr("Hint")}
                         </button>
                       )}
                       <button
@@ -415,7 +492,7 @@ export default function Pilot({
                         className={s.plain}
                         onClick={() => send({ answer: null })}
                       >
-                        I’m unsure
+                        {tr("I’m unsure")}
                       </button>
                     </div>
                   </form>
@@ -425,28 +502,33 @@ export default function Pilot({
                 <>
                   <span className={s.tag}>
                     {last.response === null
-                      ? "Skipped"
+                      ? tr("Skipped")
                       : hint
-                        ? "With a hint"
-                        : "No hint used"}
+                        ? tr("With a hint")
+                        : tr("No hint used")}
                   </span>
                   <h1>
                     {last.response === null
-                      ? "We can pause here."
+                      ? tr("We can pause here.")
                       : last.response === item.key
-                        ? "That’s right!"
-                        : "Want another try?"}
+                        ? tr("That’s right!")
+                        : tr("Want another try?")}
                   </h1>
                   <p>
                     {last.response === null
-                      ? "You can try again or move on."
+                      ? tr("You can try again or move on.")
                       : last.response === item.key
-                        ? item.working
-                        : `${last.response} ${item.unit} doesn’t match the split. Try again or move on.`}
+                        ? tr(item.working)
+                        : tr(
+                            "{answer} {unit} doesn’t match the split. Try again or move on.",
+                            { answer: last.response, unit: tr(item.unit) },
+                          )}
                   </p>
                   <div className={s.actions}>
                     {last.response !== item.key && (
-                      <button onClick={() => send("retry")}>Try again</button>
+                      <button onClick={() => send("retry")}>
+                        {tr("Try again")}
+                      </button>
                     )}
                     {task === "badges" ? (
                       <button
@@ -454,7 +536,7 @@ export default function Pilot({
                         onClick={() => send("later")}
                       >
                         <FastForward size={19} />
-                        Demo · Four days later
+                        {tr("Demo · Four days later")}
                       </button>
                     ) : (
                       <button
@@ -462,8 +544,8 @@ export default function Pilot({
                         onClick={() => send("review")}
                       >
                         {attempts.some((a) => a.response !== null)
-                          ? "Review note"
-                          : "Finish"}{" "}
+                          ? tr("Review note")
+                          : tr("Finish")}{" "}
                         {arrow}
                       </button>
                     )}
@@ -474,21 +556,24 @@ export default function Pilot({
                 <>
                   <span className={s.tag}>
                     <Clock3 size={17} />
-                    Four days later
+                    {tr("Four days later")}
                   </span>
-                  <h1>Time for rehearsal?</h1>
+                  <h1>{tr("Time for rehearsal?")}</h1>
                   <p>
-                    Your tutor has a new question for you. It’s up to you
-                    whether to try it.
+                    {tr(
+                      "Your tutor has a new question for you. It’s up to you whether to try it.",
+                    )}
                   </p>
                   <div className={s.actions}>
                     <button
                       className={s.primary}
                       onClick={() => send("accept")}
                     >
-                      Give it a go {arrow}
+                      {tr("Give it a go")} {arrow}
                     </button>
-                    <button onClick={() => send("pass")}>Finish here</button>
+                    <button onClick={() => send("pass")}>
+                      {tr("Finish here")}
+                    </button>
                   </div>
                 </>
               )}
@@ -496,25 +581,33 @@ export default function Pilot({
                 <>
                   <span className={s.tag}>
                     <UserRound size={16} />
-                    Tutor note · To your parent
+                    {tr("Tutor note · To your parent")}
                   </span>
                   <h1 aria-live="polite">
                     {approval
-                      ? "You shared this note."
-                      : "What feels OK to share?"}
+                      ? tr("You shared this note.")
+                      : tr("What feels OK to share?")}
                   </h1>
-                  <p>Choose what goes in. Changing anything stops sharing.</p>
+                  <p>
+                    {tr(
+                      "Choose what goes in. Changing anything stops sharing.",
+                    )}
+                  </p>
                   <div
                     className="flex flex-wrap gap-x-5 gap-y-1.5"
                     role="group"
-                    aria-label="Details to share"
+                    aria-label={tr("Details to share")}
                   >
                     {(["badges", "rehearsal"] as const).map(
                       (t) =>
                         observed(state, t) && (
                           <CheckOption
                             key={t}
-                            label={t === "badges" ? "Tour badges" : "Rehearsal"}
+                            label={
+                              t === "badges"
+                                ? tr("Tour badges")
+                                : tr("Rehearsal")
+                            }
                             checked={state.include[t]}
                             onChange={() => send({ toggle: t })}
                           />
@@ -522,8 +615,8 @@ export default function Pilot({
                     )}
                   </div>
                   <div className={s.note} aria-live="polite">
-                    {draft(state) ??
-                      "No details selected. Nothing will be shared."}
+                    {draft(state, tr) ??
+                      tr("No details selected. Nothing will be shared.")}
                   </div>
                   <div className={s.actions}>
                     {!approval && draft(state) && (
@@ -533,7 +626,7 @@ export default function Pilot({
                           send("approve");
                         }}
                       >
-                        Share this note
+                        {tr("Share this note")}
                       </button>
                     )}
                     <button
@@ -542,40 +635,44 @@ export default function Pilot({
                         setPrivate(true);
                       }}
                     >
-                      {approval ? "Withdraw sharing" : "Keep private"}
+                      {approval ? tr("Withdraw sharing") : tr("Keep private")}
                     </button>
                   </div>
                   {privateChoice && (
                     <p role="status">
-                      Private. Your parent can’t open this note.
+                      {tr("Private. Your parent can’t open this note.")}
                     </p>
                   )}
                 </>
               )}
               {scene === "done" && (
                 <>
-                  <span className={s.tag}>Session closed</span>
-                  <h1>All done for today.</h1>
-                  <p>Nothing was shared.</p>
+                  <span className={s.tag}>{tr("Session closed")}</span>
+                  <h1>{tr("All done for today.")}</h1>
+                  <p>{tr("Nothing was shared.")}</p>
                 </>
               )}
             </>
           )}
-          {error && <p role="alert">{error}</p>}
+          {error && (!family || snapshot) && (
+            <p role={error === "Learner access revoked." ? "status" : "alert"}>
+              {tr(error)}
+            </p>
+          )}
         </main>
         <div role="contentinfo" className={s.foot}>
           <LockKeyhole size={16} />
           {!snapshot
             ? family
               ? parent
-                ? "Use your invited email address."
-                : "Ask your parent to create a code in Account & family."
-              : "Use the code from your demo setup."
+                ? tr("Use your invited email address.")
+                : tr("Ask your parent to create a code in Account & family.")
+              : tr("Use the code from your demo setup.")
             : parent
-              ? "Only approved notes appear here."
+              ? tr("Only approved notes appear here.")
               : approval
-                ? "You can withdraw sharing at any time."
-                : "You choose what your parent sees."}
+                ? tr("You can withdraw sharing at any time.")
+                : tr("You choose what your parent sees.")}
         </div>
       </div>
     </div>

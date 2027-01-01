@@ -8,6 +8,7 @@ export {
   CheckIcon as Check,
   ChevronDownIcon as ChevronDown,
   EnvelopeOpenIcon as MailOpen,
+  LanguageIcon as Translate,
   LightBulbIcon as Lightbulb,
   PencilSquareIcon as PencilLine,
   SunIcon as Sun,

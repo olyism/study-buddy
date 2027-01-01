@@ -17,11 +17,13 @@ export function Choices<T extends string | number>({
   value,
   onChange,
   variant,
+  format,
 }: {
   label: string;
   options: readonly T[];
   value: T;
   onChange: (value: T) => void;
+  format?: (value: T) => string;
   variant: keyof typeof styles;
 }) {
   return (
@@ -37,14 +39,14 @@ export function Choices<T extends string | number>({
       {options.map((option) => (
         <RadioGroup.Item
           data-ui=""
-          key={option}
+          key={format ? format(option) : option}
           value={String(option)}
           className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 ${styles[variant]}`}
         >
           <RadioGroup.Indicator>
             <Check aria-hidden width={16} height={16} />
           </RadioGroup.Indicator>
-          {option}
+          {format ? format(option) : option}
         </RadioGroup.Item>
       ))}
     </RadioGroup.Root>

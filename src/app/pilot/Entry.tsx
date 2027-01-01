@@ -1,10 +1,14 @@
 "use client";
+import { useText } from "../../i18n/Language";
+import { LanguageSelector } from "../../components/ui/LanguageSelector";
+
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Headphones, Copy, Check } from "lucide-react";
 import Art from "./Art";
 import s from "./pilot.module.css";
 export default function Entry() {
+  const tr = useText();
   const [codes, setCodes] = useState<{ learner: string; parent: string }>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -28,6 +32,7 @@ export default function Entry() {
   }
   return (
     <div className={s.shell}>
+      <title>{tr("Family demo · Study Buddy")}</title>
       <div role="banner" className={s.bar}>
         <div className="brand">
           <span>
@@ -35,34 +40,39 @@ export default function Entry() {
           </span>
           Study Buddy
         </div>
-        <strong>Fictional demo</strong>
+        <LanguageSelector />
+        <strong>{tr("Fictional demo")}</strong>
       </div>
       <main className={s.home}>
         <div className={s.cover}>
           <Art />
         </div>
         <div className={s.copy}>
-          <span className={s.tag}>Family demo</span>
+          <span className={s.tag}>{tr("Family demo")}</span>
           <h1>
             {codes ? (
               <>
-                Your sign-in <em>codes</em>
+                {tr("Your sign-in")} <em>{tr("codes")}</em>
               </>
             ) : (
               <>
-                Ready to <em>explore?</em>
+                {tr("Ready to")} <em>{tr("explore?")}</em>
               </>
             )}
           </h1>
           <p>
             {codes
-              ? "Use one code on each device. Share only the other person’s code and sign-in page with them. Both codes last seven days."
-              : "Create a pair of codes to try the same maths lesson as a learner and a parent. Use fictional data only."}
+              ? tr(
+                  "Use one code on each device. Share only the other person’s code and sign-in page with them. Both codes last seven days.",
+                )
+              : tr(
+                  "Create a pair of codes to try the same maths lesson as a learner and a parent. Use fictional data only.",
+                )}
           </p>
           {!codes && (
             <div className={s.actions}>
               <button className={s.primary} disabled={busy} onClick={create}>
-                Create demo codes <ArrowRight size={20} />
+                {tr("Create demo codes")} <ArrowRight size={20} />
               </button>
             </div>
           )}
@@ -74,15 +84,22 @@ export default function Entry() {
                   target={codes ? "_blank" : undefined}
                   rel="noopener noreferrer"
                 >
-                  {role === "learner" ? "Learner" : "Parent"} sign-in
+                  {role === "learner" ? tr("Learner") : tr("Parent")}{" "}
+                  {tr("sign-in")}
                   {codes && (
-                    <span className="sr-only"> (opens in a new tab)</span>
+                    <span className="sr-only">
+                      {" "}
+                      {tr("(opens in a new tab)")}
+                    </span>
                   )}{" "}
                   <ArrowRight size={18} />
                 </Link>
                 {codes && (
                   <button
-                    aria-label={`Copy ${role} code ${codes[role]}`}
+                    aria-label={tr("Copy {role} code {code}", {
+                      role: tr(role),
+                      code: codes[role],
+                    })}
                     onClick={async () => {
                       try {
                         await navigator.clipboard.writeText(codes[role]);
@@ -101,12 +118,12 @@ export default function Entry() {
           </div>
           <span className="sr-only" role="status">
             {copied
-              ? copied + " code copied"
+              ? tr.content(copied) + tr(" code copied")
               : codes
-                ? "Sign-in codes ready"
+                ? tr("Sign-in codes ready")
                 : ""}
           </span>
-          {error && <p role="alert">{error}</p>}
+          {error && <p role="alert">{tr.content(error)}</p>}
         </div>
       </main>
     </div>

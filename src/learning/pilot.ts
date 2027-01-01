@@ -1,3 +1,5 @@
+import { translator } from "../i18n/messages";
+import { locales } from "../i18n/locales";
 export const skill = "math.ratio.split-total@1";
 export const mapping = {
   skill,
@@ -65,36 +67,43 @@ export function observed(s: Pilot, t: Task) {
   return s.attempts.filter((a) => a.task === t).at(-1)?.response != null;
 }
 
-function describe(s: Pilot, t: Task) {
+function describe(s: Pilot, t: Task, tr: ReturnType<typeof translator>) {
   const tries = s.attempts.filter((a) => a.task === t);
   const last = tries.at(-1);
   if (!s.include[t] || !last || last.response === null) return;
-  const help = last.hint ? "with a hint" : "without a hint";
+  const help = last.hint ? tr("with a hint") : tr("without a hint");
   const outcome =
     last.response === tasks[t].key
-      ? `found ${last.response} ${tasks[t].unit} ${help}`
-      : `tried the ${t === "badges" ? "badge" : "rehearsal"} split ${help} but the answer didn’t match`;
-  return (tries.length > 1 ? "retried and " : "") + outcome;
+      ? tr("found {answer} {unit} {help}", {
+          answer: last.response,
+          unit: tr(tasks[t].unit),
+          help,
+        })
+      : tr("tried the {task} split {help} but the answer didn’t match", {
+          task: t === "badges" ? tr("badge") : tr("rehearsal"),
+          help,
+        });
+  return (tries.length > 1 ? tr("retried and ") : "") + outcome;
 }
-export function draft(s: Pilot) {
-  const a = describe(s, "badges"),
-    b = describe(s, "rehearsal");
+export function draft(s: Pilot, tr = translator("en-AU")) {
+  const a = describe(s, "badges", tr),
+    b = describe(s, "rehearsal", tr);
   if (!a && !b) return;
   const evidence =
     a && b
-      ? `They ${a}, then ${b} four days later after an invitation.`
+      ? tr("They {a}, then {b} four days later after an invitation.", { a, b })
       : a
-        ? `They ${a}.`
-        : `After an invitation, they ${b}.`;
+        ? tr("They {a}.", { a })
+        : tr("After an invitation, they {b}.", { b: b! });
   const t = b ? "rehearsal" : "badges";
   const last = s.attempts.filter((x) => x.task === t).at(-1)!;
   const support = last.hint || last.response !== tasks[t].key;
   return (
     evidence +
-    " We haven’t seen how they worked it out. " +
+    tr(" We haven’t seen how they worked it out. ") +
     (support
-      ? "Offer to draw equal shares together."
-      : "Let them try the next one first and stay nearby if they ask.")
+      ? tr("Offer to draw equal shares together.")
+      : tr("Let them try the next one first and stay nearby if they ask."))
   );
 }
 export function parentView(s: Pilot) {
@@ -110,6 +119,10 @@ export function parentView(s: Pilot) {
     update: "We worked on ratios.",
     plan: s.plan,
     note,
+    // Only translate after checking the approved English snapshot and revision.
+    translatedNotes: note
+      ? Object.fromEntries(locales.map((l) => [l, draft(s, translator(l))]))
+      : undefined,
     after: note ? s.after : undefined,
   };
 }

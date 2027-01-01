@@ -1,3 +1,4 @@
+import { locales, languages, type Locale } from "../i18n/locales";
 import { ConfirmAction } from "../components/ui/Modal";
 import * as Toggle from "@radix-ui/react-toggle";
 import { Disclosure } from "../components/ui/Disclosure";
@@ -7,10 +8,11 @@ import { reports } from "../content/report";
 import { weekly, sydneyDate, type History } from "../learning/practice";
 import { ArrowLeft, Download, Trash2 } from "lucide-react";
 
-export type Locale = keyof typeof reports;
+export type { Locale } from "../i18n/locales";
 export const labels = {
   "en-AU": {
     title: "Weekly report",
+    sydney: "Sydney",
     home: "Home",
     now: "This week",
     last: "Last week",
@@ -39,55 +41,60 @@ export const labels = {
   },
   "zh-Hans": {
     title: "每周学习报告",
+    sydney: "悉尼时间",
     home: "首页",
     now: "本周",
     last: "上周",
-    sessions: "已完成课程",
+    sessions: "完成的课时数",
     solo: "独立答题",
     guided: "看完例题后",
-    delayed: "间隔至少两天后",
-    no: "本周还没有答题记录。",
-    few: "练习次数还不够，暂时看不出规律。",
-    counts: "答对题数 / 提交题数（包括跳过的题）",
+    delayed: "至少隔两天再做",
+    no: "这一周没有答题记录。",
+    few: "再多练几次，就更容易看出变化了。",
+    counts: "答对题数 / 总题数（含跳过的题）",
     skip: "跳过",
     action: "在家试一试",
     data: "学习数据",
     download: "下载 JSON",
     erase: "删除记录",
-    confirm: "删除此浏览器中的全部学习记录和已保存的草稿？已下载的副本会保留。",
+    confirm:
+      "确定要删除这个浏览器里的所有学习记录和已保存的草稿吗？已下载的文件会保留。",
     yes: "全部删除",
     cancel: "取消",
     privacy:
-      "每个浏览器配置仅供一名学生使用。共用此配置的人可以查看记录。记录保存在本机。可选 AI 服务仅发送每次授权时列出的数据，清除网站数据会删除记录。",
+      "请为每个孩子单独设置一份浏览器个人资料。学习记录保存在这个浏览器里，共用同一份个人资料的人都能看到。清除网站数据会删除记录。使用 AI 功能时，只会发送您当次同意分享的数据。",
     saved: "进度仅保存在此浏览器中。",
-    temporary: "无法保存。刷新后新答案会丢失，请先下载。",
+    temporary: "进度无法保存。刷新页面后，新答案会丢失，请先下载学习数据。",
     failed: "无法确认浏览器中的记录是否已删除。",
   },
   "zh-Hant": {
     title: "每週學習報告",
+    sydney: "雪梨時間",
     home: "首頁",
     now: "本週",
     last: "上週",
-    sessions: "已完成課程",
+    sessions: "完成的課堂數",
     solo: "獨立答題",
     guided: "看完例題後",
-    delayed: "間隔至少兩天後",
-    no: "本週還沒有答題記錄。",
-    few: "練習次數還不夠，暫時看不出規律。",
-    counts: "答對題數 / 提交題數（包括跳過的題）",
+    delayed: "至少隔兩天再做",
+    no: "這一週沒有作答紀錄。",
+    few: "再多練幾次，就比較看得出變化了。",
+    counts: "答對題數 / 總題數（含跳過的題目）",
     skip: "跳過",
     action: "在家試一試",
     data: "學習資料",
     download: "下載 JSON",
-    erase: "刪除記錄",
-    confirm: "刪除此瀏覽器中的全部學習記錄和已儲存的草稿？已下載的副本會保留。",
+    erase: "刪除紀錄",
+    confirm:
+      "確定要刪除這個瀏覽器裡的所有學習紀錄和已儲存的草稿嗎？已下載的檔案會保留。",
     yes: "全部刪除",
     cancel: "取消",
     privacy:
-      "每個瀏覽器設定檔僅供一名學生使用。共用此設定檔的人可以查看記錄。記錄儲存在本機。可選 AI 服務僅傳送每次授權時列出的資料，清除網站資料會刪除記錄。",
+      "請讓每個孩子使用自己的瀏覽器設定檔。學習紀錄存在這個瀏覽器裡，共用同一個設定檔的人都看得到。清除網站資料會刪除紀錄。使用 AI 功能時，只會傳送您這次同意提供的資料。",
     saved: "進度僅保存在此瀏覽器中。",
-    temporary: "無法儲存。重新整理後新答案會遺失，請先下載。",
-    failed: "無法確認瀏覽器中的記錄是否已刪除。",
+    temporary:
+      "無法儲存進度。重新整理頁面後，新的答案就會消失，請先下載學習資料。",
+    failed: "無法確認瀏覽器中的紀錄是否已刪除。",
   },
 };
 export function Languages({
@@ -100,11 +107,10 @@ export function Languages({
   return (
     <div
       role="group"
-      aria-label="Language"
-      lang="en"
+      aria-label={languages[locale].label}
       className="flex flex-wrap gap-2"
     >
-      {(Object.keys(reports) as Locale[]).map((l, i) => (
+      {locales.map((l) => (
         <Toggle.Root
           className="choice"
           pressed={locale === l}
@@ -113,7 +119,7 @@ export function Languages({
           onClick={() => choose(l)}
         >
           {locale === l && <span aria-hidden>✓</span>}
-          {["简体中文", "繁體中文", "English"][i]}
+          {languages[l].name}
         </Toggle.Root>
       ))}
     </div>
@@ -173,7 +179,7 @@ export function Weekly({
         </Toggle.Root>
       </div>
       <div role="status" className="weekline">
-        {date(w.monday)} – {date(w.sunday)} · Sydney
+        {date(w.monday)} – {date(w.sunday)} · {t.sydney}
       </div>
       <Family h={history} locale={locale} previous={previous} />
       <div className="metric total">

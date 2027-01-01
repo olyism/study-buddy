@@ -11,7 +11,7 @@ test("explore the brief and return from the existing app", async ({ page }) => {
     }),
   ).toBeVisible();
   await page.getByRole("link", { name: "See how it works" }).click();
-  await expect(page).toHaveURL(/\/#how$/);
+  await expect(page).toHaveURL(/\/en#how$/);
   const note = page.getByRole("article");
   await expect(note).toContainText("without a hint");
   const choices = page.getByRole("radiogroup", {
@@ -34,7 +34,7 @@ test("explore the brief and return from the existing app", async ({ page }) => {
     page.getByRole("button", { name: "Start lesson", exact: true }),
   ).toBeVisible();
   await page.goBack();
-  await expect(page).toHaveURL(/\/#how$/);
+  await expect(page).toHaveURL(/\/en#how$/);
   await expect(note).toBeVisible();
   await page.getByRole("link", { name: "Try the demo", exact: true }).click();
   await expect(page).toHaveURL(/\/pilot$/);
@@ -44,7 +44,7 @@ test("explore the brief and return from the existing app", async ({ page }) => {
 test("pricing is a preview with no sign-up", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Pricing", exact: true }).click();
-  await expect(page).toHaveURL(/\/pricing$/);
+  await expect(page).toHaveURL(/\/en\/pricing$/);
   for (const [name, price] of [
     ["Free", 0],
     ["Together", 79],
@@ -68,7 +68,7 @@ test("pricing is a preview with no sign-up", async ({ page }) => {
   for (const button of await buttons.all()) await expect(button).toBeDisabled();
   await expect(page.locator("form,input")).toHaveCount(0);
   await page.getByRole("link", { name: "Study Buddy home" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/en$/);
 });
 
 test("design system is directly addressable and outside product navigation", async ({

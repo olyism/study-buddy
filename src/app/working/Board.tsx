@@ -1,3 +1,4 @@
+import { useText } from "../../i18n/Language";
 import { ConfirmAction } from "../../components/ui/Modal";
 import * as Toggle from "@radix-ui/react-toggle";
 import { useRef, useState, type PointerEvent } from "react";
@@ -64,6 +65,7 @@ export function Sheet({
   board: Board;
   edit?: (index: number) => void;
 }) {
+  const tr = useText();
   return (
     <>
       <svg
@@ -97,7 +99,7 @@ export function Sheet({
             data-piece={i}
             className={cls}
             style={style}
-            aria-label={"Edit " + piece.kind + " " + piece.text}
+            aria-label={tr("Edit ") + tr(piece.kind) + " " + piece.text}
             onClick={(e) => {
               if (e.detail === 0) edit(i);
             }}
@@ -129,6 +131,7 @@ export function BoardEditor({
   close: () => void;
   error: string;
 }) {
+  const tr = useText();
   const { board } = work;
   const [past, setPast] = useState<Board[]>([]);
   const [future, setFuture] = useState<Board[]>([]);
@@ -250,17 +253,21 @@ export function BoardEditor({
   return (
     <>
       <div className="board-top">
-        <button onClick={close} aria-label="Back to answer">
+        <button onClick={close} aria-label={tr("Back to answer")}>
           <ChevronLeft size={19} />
-          Back to answer
+          {tr("Back to answer")}
         </button>
-        <span>Working out</span>
+        <span>{tr("Working out")}</span>
       </div>
-      <div className="board-prompt">{work.prompt}</div>
-      <div className="board-tools" role="group" aria-label="Drawing tools">
+      <div className="board-prompt">{tr.content(work.prompt)}</div>
+      <div
+        className="board-tools"
+        role="group"
+        aria-label={tr("Drawing tools")}
+      >
         <Toggle.Root
-          title="Pencil"
-          aria-label="Pencil"
+          title={tr("Pencil")}
+          aria-label={tr("Pencil")}
           pressed={tool === "draw" && !panel}
           onClick={() => {
             setTool("draw");
@@ -270,8 +277,8 @@ export function BoardEditor({
           <Pencil />
         </Toggle.Root>
         <Toggle.Root
-          title="Erase whole strokes"
-          aria-label="Eraser"
+          title={tr("Erase whole strokes")}
+          aria-label={tr("Eraser")}
           pressed={tool === "erase" && !panel}
           onClick={() => {
             setTool("erase");
@@ -282,8 +289,8 @@ export function BoardEditor({
         </Toggle.Root>
         <Toggle.Root
           ref={noteButton}
-          aria-label="Sticky note"
-          title="Sticky note"
+          aria-label={tr("Sticky note")}
+          title={tr("Sticky note")}
           pressed={panel === "note"}
           onClick={() => pick("note")}
         >
@@ -291,8 +298,8 @@ export function BoardEditor({
         </Toggle.Root>
         <Toggle.Root
           ref={stickerButton}
-          aria-label="Emoji sticker"
-          title="Emoji sticker"
+          aria-label={tr("Emoji sticker")}
+          title={tr("Emoji sticker")}
           pressed={panel === "sticker"}
           onClick={() => pick("sticker")}
         >
@@ -300,8 +307,8 @@ export function BoardEditor({
         </Toggle.Root>
         <button
           className="ml-auto"
-          title="Undo"
-          aria-label="Undo"
+          title={tr("Undo")}
+          aria-label={tr("Undo")}
           disabled={!past.length}
           onClick={() => {
             setPanel(null);
@@ -313,8 +320,8 @@ export function BoardEditor({
           <Undo2 />
         </button>
         <button
-          title="Redo"
-          aria-label="Redo"
+          title={tr("Redo")}
+          aria-label={tr("Redo")}
           disabled={!future.length}
           onClick={() => {
             setPanel(null);
@@ -326,17 +333,20 @@ export function BoardEditor({
           <Redo2 />
         </button>
         <ConfirmAction
-          title="Clear board"
-          description="Clear this board? A saved copy stays until you update or delete it."
-          action="Clear"
+          cancel={tr("Cancel")}
+          title={tr("Clear board")}
+          description={tr(
+            "Clear this board? A saved copy stays until you update or delete it.",
+          )}
+          action={tr("Clear")}
           onConfirm={() => {
             setPanel(null);
             commit(blank);
           }}
           trigger={
             <button
-              title="Clear board"
-              aria-label="Clear board"
+              title={tr("Clear board")}
+              aria-label={tr("Clear board")}
               disabled={!clearable}
             >
               <Trash2 />
@@ -348,7 +358,7 @@ export function BoardEditor({
         <div className="picker">
           <button
             className="float-right"
-            aria-label="Cancel"
+            aria-label={tr("Cancel")}
             onClick={closePicker}
           >
             <X size={18} />
@@ -357,11 +367,11 @@ export function BoardEditor({
             <>
               <input
                 ref={focusNote}
-                aria-label="Note text"
+                aria-label={tr("Note text")}
                 maxLength={36}
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="Write a short note"
+                placeholder={tr("Write a short note")}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => {
@@ -377,7 +387,7 @@ export function BoardEditor({
                 {Object.entries(papers).map(([label, c]) => (
                   <Toggle.Root
                     key={label}
-                    aria-label={label + " paper"}
+                    aria-label={tr.content(label) + tr(" paper")}
                     pressed={paper === c}
                     onClick={() => setPaper(c)}
                   >
@@ -390,7 +400,7 @@ export function BoardEditor({
                   disabled={!text.trim()}
                   onClick={() => put("note", text.trim())}
                 >
-                  {selected === undefined ? "Add note" : "Update"}
+                  {selected === undefined ? tr("Add note") : tr("Update")}
                 </button>
               </div>
             </>
@@ -411,23 +421,26 @@ export function BoardEditor({
             <div
               className="flex flex-wrap gap-1"
               role="group"
-              aria-label="Edit selected item"
+              aria-label={tr("Edit selected item")}
             >
               <span className="sr-only" role="status">
                 {board.pieces[selected] &&
-                  `Position ${board.pieces[selected].x} across, ${board.pieces[selected].y} down`}
+                  tr("Position {x} across, {y} down", {
+                    x: board.pieces[selected].x,
+                    y: board.pieces[selected].y,
+                  })}
               </span>
               {(
                 [
-                  ["Left", -24, 0],
-                  ["Right", 24, 0],
-                  ["Up", 0, -24],
-                  ["Down", 0, 24],
+                  [tr("Left"), -24, 0],
+                  [tr("Right"), 24, 0],
+                  [tr("Up"), 0, -24],
+                  [tr("Down"), 0, 24],
                 ] as const
               ).map(([label, dx, dy]) => (
                 <button
                   key={label}
-                  aria-label={"Move " + label.toLowerCase()}
+                  aria-label={tr("Move ") + label.toLowerCase()}
                   onClick={() =>
                     commit({
                       ...board,
@@ -451,7 +464,7 @@ export function BoardEditor({
                   closePicker();
                 }}
               >
-                Remove {panel}
+                {tr("Remove")} {tr(panel)}
               </button>
             </div>
           )}
@@ -461,8 +474,8 @@ export function BoardEditor({
           {Object.entries(colours).map(([label, c]) => (
             <Toggle.Root
               key={label}
-              aria-label={label}
-              title={label}
+              aria-label={tr.content(label)}
+              title={tr.content(label)}
               pressed={tool === "draw" && ink === c}
               onClick={() => {
                 setTool("draw");
@@ -479,7 +492,7 @@ export function BoardEditor({
       <div
         className={"paper " + tool}
         role="group"
-        aria-label="Drawing area"
+        aria-label={tr("Drawing area")}
         onPointerDown={start}
         onPointerMove={(e) => {
           const g = gesture.current;
@@ -500,21 +513,24 @@ export function BoardEditor({
       </div>
       <small>
         {board.pieces.length
-          ? "Select a note or sticker to move or edit it. You can also drag it."
+          ? tr(
+              "Select a note or sticker to move or edit it. You can also drag it.",
+            )
           : tool === "erase"
-            ? "Touch a pencil stroke to erase it."
-            : "Draw with a finger, stylus or mouse."}
+            ? tr("Touch a pencil stroke to erase it.")
+            : tr("Draw with a finger, stylus or mouse.")}
       </small>
       {!clearable && saved ? (
         <ConfirmAction
-          title="Delete saved working"
-          description="Delete this saved board from this browser?"
-          action="Delete"
+          cancel={tr("Cancel")}
+          title={tr("Delete saved working")}
+          description={tr("Delete this saved board from this browser?")}
+          action={tr("Delete")}
           onConfirm={save}
           trigger={
             <button className="primary">
               <Trash2 />
-              Delete saved working
+              {tr("Delete saved working")}
             </button>
           }
         />
@@ -525,13 +541,15 @@ export function BoardEditor({
           onClick={save}
         >
           {clean ? <Check /> : <Save />}
-          {clean ? "Saved on this device" : "Save my working"}
+          {clean ? tr("Saved on this device") : tr("Save my working")}
         </button>
       )}
       <small role="status">
-        {clean && <span className="sr-only">Working saved. </span>}
+        {clean && <span className="sr-only">{tr("Working saved.")} </span>}
         {error ||
-          "Only saved working survives a refresh or new lesson. Anyone using this browser profile can view it."}
+          tr(
+            "Only saved working survives a refresh or new lesson. Anyone using this browser profile can view it.",
+          )}
       </small>
     </>
   );

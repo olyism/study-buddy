@@ -1,3 +1,4 @@
+import { LanguageProvider } from "../../i18n/Language";
 import type { Meta } from "@storybook/nextjs-vite";
 import { FamilyDevices, FamilyLogin } from "./FamilyAccess";
 import s from "../../app/pilot/pilot.module.css";
@@ -32,4 +33,26 @@ export const Pairing = () => (
 );
 export const Connected = () => (
   <FamilyDevices code="" busy={false} paired manage={() => {}} />
+);
+
+export const ParentSimplified = () => (
+  <LanguageProvider initial="zh-Hans">
+    <Parent />
+    <FirstVisit />
+  </LanguageProvider>
+);
+export const LearnerTraditional = () => (
+  <LanguageProvider initial="zh-Hant">
+    <Learner />
+  </LanguageProvider>
+);
+export const PairingTraditional = () => (
+  <LanguageProvider initial="zh-Hant">
+    <Pairing />
+  </LanguageProvider>
+);
+export const ConnectedSimplified = () => (
+  <LanguageProvider initial="zh-Hans">
+    <Connected />
+  </LanguageProvider>
 );

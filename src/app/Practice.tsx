@@ -1,3 +1,4 @@
+import { useText } from "../i18n/Language";
 import { Disclosure } from "../components/ui/Disclosure";
 import { Choices } from "../components/ui/Choices";
 import { useEffect, useState } from "react";
@@ -18,6 +19,7 @@ import {
   recommend,
   week,
   question,
+  review,
   submit,
   size,
 } from "../learning/study";
@@ -48,6 +50,7 @@ export function Dashboard({
   delayed: boolean;
   count: number;
 }) {
+  const tr = useText();
   const today = sydneyDate();
   const [draft, setDraft] = useState(h.profile ?? defaultProfile);
   const p = h.profile;
@@ -61,14 +64,16 @@ export function Dashboard({
   if (view === "profile")
     return (
       <>
-        <h1>Make it yours</h1>
-        <p>Pick a buddy and a weekly goal. You can change these any time.</p>
+        <h1>{tr("Make it yours")}</h1>
+        <p>
+          {tr("Pick a buddy and a weekly goal. You can change these any time.")}
+        </p>
         {(
           [
-            ["avatar", "Your buddy", avatars],
-            ["year", "School year", [7, 8]],
-            ["interest", "Favourite activity", Object.keys(interests)],
-            ["goal", "Sessions each week", [1, 2, 3, 5, 7]],
+            ["avatar", tr("Your buddy"), avatars],
+            ["year", tr("School year"), [7, 8]],
+            ["interest", tr("Favourite activity"), Object.keys(interests)],
+            ["goal", tr("Sessions each week"), [1, 2, 3, 5, 7]],
           ] as const
         ).map(([field, label, options]) => (
           <fieldset key={field}>
@@ -77,6 +82,7 @@ export function Dashboard({
               label={label}
               variant="profile"
               options={options}
+              format={(v) => tr.content(String(v))}
               value={draft[field]}
               onChange={(value) => setDraft({ ...draft, [field]: value })}
             />
@@ -90,9 +96,9 @@ export function Dashboard({
               home();
             }}
           >
-            Save profile
+            {tr("Save profile")}
           </button>
-          <button onClick={home}>Cancel</button>
+          <button onClick={home}>{tr("Cancel")}</button>
         </div>
       </>
     );
@@ -110,37 +116,49 @@ export function Dashboard({
             onClick={() => go("profile")}
           >
             {p
-              ? p.avatar + " Year " + p.year + " · " + p.interest
-              : "Set up my profile"}
+              ? p.avatar +
+                " " +
+                tr("Year {year}", { year: p.year }) +
+                " · " +
+                tr(p.interest)
+              : tr("Set up my profile")}
             <Settings2 size={17} />
           </button>
           <h1>
             {r
               ? done
-                ? "See your"
-                : "Pick up your"
+                ? tr("See your")
+                : tr("Pick up your")
               : diagnostic
-                ? "Find your"
-                : "Today’s"}
+                ? tr("Find your")
+                : tr("Today’s")}
             <br />
             <span>
               {r
                 ? done
-                  ? "results"
-                  : "practice"
+                  ? tr("results")
+                  : tr("practice")
                 : diagnostic
-                  ? "starting point"
-                  : "practice"}
+                  ? tr("starting point")
+                  : tr("practice")}
             </span>
           </h1>
           <p>
             {r
-              ? r.mode + " · " + r.marks.length + " of " + size(r) + " answered"
+              ? tr(r.mode) +
+                " · " +
+                tr("{count} of {total} answered", {
+                  count: r.marks.length,
+                  total: size(r),
+                })
               : diagnostic
-                ? "Try one question from each maths topic to build your Year 7–8 skill map."
-                : "Start with " +
-                  next.toLowerCase() +
-                  ". Your next five questions adapt as you go."}
+                ? tr(
+                    "Try one question from each maths topic to build your Year 7–8 skill map.",
+                  )
+                : tr(
+                    "Start with {topic}. Your next five questions adapt as you go.",
+                    { topic: tr(next).toLowerCase() },
+                  )}
           </p>
           <div className="actions">
             <button
@@ -150,23 +168,26 @@ export function Dashboard({
             >
               {r
                 ? done
-                  ? "Review answers"
-                  : "Resume practice"
+                  ? tr("Review answers")
+                  : tr("Resume practice")
                 : diagnostic
-                  ? "Take starting check"
-                  : "Start daily practice"}
+                  ? tr("Take starting check")
+                  : tr("Start daily practice")}
               <ArrowRight />
             </button>
-            <strong>5–10 min</strong>
+            <strong>{tr("5–10 min")}</strong>
           </div>
           {p && (
             <div className="goal">
               <progress
-                aria-label="Sessions completed this week"
+                aria-label={tr("Sessions completed this week")}
                 value={completed}
                 max={p.goal}
               />
-              {completed} / {p.goal} sessions this week
+              {tr("{count} / {goal} sessions this week", {
+                count: completed,
+                goal: p.goal,
+              })}
             </div>
           )}
         </div>
@@ -177,27 +198,29 @@ export function Dashboard({
       <nav className="tools">
         <button disabled={!ready} onClick={report}>
           <ChartNoAxesCombined size={20} />
-          Weekly report
+          {tr("Weekly report")}
         </button>
         <button onClick={() => go("homework")}>
           <Camera size={20} />
-          Homework
+          {tr("Homework")}
         </button>
         {!r && (
           <button
             disabled={!ready}
             onClick={() => launch(diagnostic ? "Daily" : "Diagnostic")}
           >
-            {diagnostic ? "Start daily practice" : "Repeat starting check"}
+            {diagnostic
+              ? tr("Start daily practice")
+              : tr("Repeat starting check")}
           </button>
         )}
       </nav>
       <section className="map">
-        <h2>Skill map</h2>
+        <h2>{tr("Skill map")}</h2>
         <p>
           {r
-            ? "Finish your current practice to choose another topic."
-            : "Recommended next · " + next}
+            ? tr("Finish your current practice to choose another topic.")
+            : tr("Recommended next · {topic}", { topic: tr(next) })}
         </p>
         <div className="tiles">
           {skills(evidence(h)).map((s, i) => (
@@ -210,9 +233,16 @@ export function Dashboard({
                 {["%", "½", ".5", "2∶3", "x", "△"][i]}
               </span>
               <span>
-                {s.topic}
+                {tr(s.topic)}
                 <small>
-                  {["New", "Needs practice", "Building", "Strong"][s.level]}
+                  {
+                    [
+                      tr("New"),
+                      tr("Needs practice"),
+                      tr("Building"),
+                      tr("Strong"),
+                    ][s.level]
+                  }
                   {s.total ? " · " + s.hits + "/" + s.total : ""}
                 </small>
               </span>
@@ -220,20 +250,22 @@ export function Dashboard({
             </button>
           ))}
         </div>
-        <small>Based on up to five recent independent answers per topic.</small>
+        <small>
+          {tr("Based on up to five recent independent answers per topic.")}
+        </small>
         <div className="lesson">
           <div>
-            <b>Percentages in practice</b>
+            <b>{tr("Percentages in practice")}</b>
             <p>
               {resume
-                ? count + " of 4 questions submitted."
+                ? tr("{count} of 4 questions submitted.", { count })
                 : delayed
-                  ? "A memory check is ready."
-                  : "Explore discounts with a worked example."}
+                  ? tr("A memory check is ready.")
+                  : tr("Explore discounts with a worked example.")}
             </p>
           </div>
           <button className="choice" disabled={!ready} onClick={lesson}>
-            {resume ? "Resume lesson" : "Start lesson"}
+            {resume ? tr("Resume lesson") : tr("Start lesson")}
           </button>
         </div>
       </section>
@@ -241,6 +273,7 @@ export function Dashboard({
   );
 }
 function Exercise({ h, save, home }: Props) {
+  const tr = useText();
   const r = h.active!;
   const [feedback, setFeedback] = useState(false);
   useEffect(() => {
@@ -249,32 +282,42 @@ function Exercise({ h, save, home }: Props) {
   const [invalid, setInvalid] = useState(false);
   const today = sydneyDate();
   const total = size(r);
-  const last = r.marks.at(-1);
+  const previous = r.marks.at(-1);
+  const last = previous && review(previous, tr);
   if (r.marks.length === total)
     return (
       <>
         <h1 tabIndex={-1}>
           {r.mode === "Diagnostic"
-            ? "Your starting point"
-            : "Practice complete"}
+            ? tr("Your starting point")
+            : tr("Practice complete")}
         </h1>
         <p>
-          {r.marks.filter((m) => m.correct).length} of {total} correct · Next
-          up, {recommend(h, today).toLowerCase()}
+          {tr("{correct} of {total} correct · Next up, {topic}", {
+            correct: r.marks.filter((m) => m.correct).length,
+            total,
+            topic: tr(recommend(h, today)).toLowerCase(),
+          })}
         </p>
-        {r.marks.map((m, i) => (
-          <Disclosure
-            className="review"
-            key={i}
-            defaultOpen={i === total - 1}
-            title={`${m.topic} · ${m.correct ? "Correct" : m.skip ? "Skipped" : "Review"}`}
-          >
-            {m.question}
-            <p>
-              Your answer was {m.answer ?? "skipped"}. {m.solution}
-            </p>
-          </Disclosure>
-        ))}
+        {r.marks.map((m, i) => {
+          const item = review(m, tr);
+          return (
+            <Disclosure
+              className="review"
+              key={i}
+              defaultOpen={i === total - 1}
+              title={`${tr(m.topic)} · ${m.correct ? tr("Correct") : m.skip ? tr("Skipped") : tr("Review")}`}
+            >
+              {item.question}
+              <p>
+                {tr("Your answer was {answer}.", {
+                  answer: m.answer ?? tr("skipped"),
+                })}{" "}
+                {item.solution}
+              </p>
+            </Disclosure>
+          );
+        })}
         <button
           className="primary mt-6"
           onClick={() => {
@@ -282,25 +325,25 @@ function Exercise({ h, save, home }: Props) {
             home();
           }}
         >
-          Finish session
+          {tr("Finish session")}
         </button>
       </>
     );
-  const q = question(h, today);
+  const q = question(h, today, tr);
   return (
     <>
       <div className="progress">
-        {r.mode} · {r.marks.length + (feedback ? 0 : 1)} of {total}
+        {tr(r.mode)} · {r.marks.length + (feedback ? 0 : 1)} {tr("of")} {total}
       </div>
       {feedback && last ? (
         <>
           <h1 tabIndex={-1}>
-            {last.correct ? "You got it!" : "Let’s work it out"}
+            {previous.correct ? tr("You got it!") : tr("Let’s work it out")}
           </h1>
           <p>{last.question}</p>
           <div className="note">{last.solution}</div>
           <button className="primary" onClick={() => setFeedback(false)}>
-            Next question
+            {tr("Next question")}
           </button>
         </>
       ) : (
@@ -318,7 +361,7 @@ function Exercise({ h, save, home }: Props) {
         >
           <h1 tabIndex={-1}>{q.question}</h1>
           <label>
-            Your answer
+            {tr("Your answer")}
             <span className="number">
               <input
                 inputMode="decimal"
@@ -327,25 +370,25 @@ function Exercise({ h, save, home }: Props) {
                 aria-describedby={invalid ? "practice-error" : undefined}
                 onChange={() => setInvalid(false)}
                 autoComplete="off"
-                placeholder="Enter a number"
+                placeholder={tr("Enter a number")}
               />
             </span>
           </label>
           {invalid && (
             <p id="practice-error" role="alert">
-              Use a number such as 5 or 2.75.
+              {tr("Use a number such as 5 or 2.75.")}
             </p>
           )}
           <div className="actions">
-            <button className="primary">Submit answer</button>
+            <button className="primary">{tr("Submit answer")}</button>
             <button type="button" onClick={() => answer(null)}>
-              I’m not sure
+              {tr("I’m not sure")}
             </button>
           </div>
         </form>
       )}
       <button className="mt-4" onClick={home}>
-        Pause practice
+        {tr("Pause practice")}
       </button>
     </>
   );

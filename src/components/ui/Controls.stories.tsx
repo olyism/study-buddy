@@ -73,3 +73,23 @@ export function WeeklyBrief() {
     </div>
   );
 }
+export function ChineseBrief() {
+  return (
+    <div className={s.home}>
+      <Brief locale="zh-Hant" />
+    </div>
+  );
+}
+export function TranslatedProfile() {
+  const [value, setValue] = useState("Basketball");
+  return (
+    <Choices
+      label="最喜欢的活动"
+      variant="profile"
+      value={value}
+      options={["Basketball", "Art"]}
+      format={(name) => (name === "Art" ? "美术" : "篮球")}
+      onChange={setValue}
+    />
+  );
+}

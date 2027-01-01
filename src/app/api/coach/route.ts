@@ -1,3 +1,4 @@
+import { locales } from "../../../i18n/locales";
 import { topics, interests } from "../../../learning/study";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { getVercelOidcTokenSync } from "@vercel/oidc";
@@ -64,6 +65,7 @@ export async function POST(req: Request) {
   } else if (body.task === "mark") {
     if (
       body.confirmed !== true ||
+      (body.locale !== undefined && !locales.includes(body.locale)) ||
       typeof body.work !== "string" ||
       !body.work.trim() ||
       body.work.length > 1500 ||
@@ -71,10 +73,10 @@ export async function POST(req: Request) {
       !Object.keys(interests).includes(body.interest)
     )
       return error(400);
-    prompt = `Check the confirmed work for a Year ${body.year} student. Explain the first mistake or confirm the method. Include a short worked step and a similar ${body.interest} example. Ask for clarification if ambiguous. Work: ${JSON.stringify(body.work)}`;
+    prompt = `Respond in ${body.locale ?? "en-AU"}. Check the confirmed work for a Year ${body.year} student. Explain the first mistake or confirm the method. Include a short worked step and a similar ${body.interest} example. Ask for clarification if ambiguous. Work: ${JSON.stringify(body.work)}`;
   } else if (body.task === "advice") {
     if (
-      !["zh-Hant", "zh-Hans", "en-AU"].includes(body.locale) ||
+      !locales.includes(body.locale) ||
       !Array.isArray(body.scores) ||
       body.scores.length !== topics.length ||
       !body.scores.every(

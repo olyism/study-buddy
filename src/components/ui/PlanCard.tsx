@@ -1,3 +1,5 @@
+import { translator } from "../../i18n/messages";
+import type { Locale } from "../../i18n/locales";
 import { Check, Family, Lightbulb, Teacher } from "./icons";
 import styles from "./PlanCard.module.css";
 
@@ -34,18 +36,25 @@ export const plans = {
   },
 } as const;
 export type Plan = keyof typeof plans;
-export function PlanCard({ plan }: { plan: Plan }) {
+export function PlanCard({
+  plan,
+  locale = "en-AU",
+}: {
+  plan: Plan;
+  locale?: Locale;
+}) {
+  const tr = translator(locale);
   const { price, detail, features, icon: Icon } = plans[plan];
   return (
-    <section aria-label={plan} className={styles.plan}>
+    <section aria-label={tr(plan)} className={styles.plan}>
       <div className={styles.symbol}>
         <Icon aria-hidden width={26} height={26} />
       </div>
-      <h2 className={styles.name}>{plan}</h2>
+      <h2 className={styles.name}>{tr(plan)}</h2>
       <div className={styles.amount}>
-        <span className={styles.price}>A${price}</span> / month
+        <span className={styles.price}>A${price}</span> {tr("/ month")}
       </div>
-      <p className={styles.detail}>{detail}</p>
+      <p className={styles.detail}>{tr(detail)}</p>
       <ul className={styles.list}>
         {features.map((item) => (
           <li key={item} className={styles.item}>
@@ -56,12 +65,12 @@ export function PlanCard({ plan }: { plan: Plan }) {
               height={18}
               strokeWidth={2}
             />
-            {item}
+            {tr(item)}
           </li>
         ))}
       </ul>
       <button type="button" disabled data-ui="" className={styles.soon}>
-        Coming soon
+        {tr("Coming soon")}
       </button>
     </section>
   );

@@ -1,3 +1,4 @@
+import { useText } from "../../i18n/Language";
 import { ConfirmAction, Modal } from "../../components/ui/Modal";
 import { useState } from "react";
 import { BookOpen, Trash2, Save } from "lucide-react";
@@ -12,6 +13,7 @@ export default function Gallery({
   book: ReturnType<typeof useWorking>;
   lesson?: string;
 }) {
+  const tr = useText();
   const [page, setPage] = useState(0);
   const entries = Object.entries(
     lesson ? { ...book.saved, ...book.drafts } : book.saved,
@@ -23,12 +25,12 @@ export default function Gallery({
   if (!entries.length) return null;
   const index = Math.min(page, entries.length - 1);
   const [id, work] = entries[index];
-  const title = lesson ? "Show my working" : "Saved working";
+  const title = lesson ? tr("Show my working") : tr("Saved working");
   return (
     <Modal
       className="gallery"
       title={title}
-      closeLabel="Close working"
+      closeLabel={tr("Close working")}
       trigger={
         <button className="report-link" onClick={() => setPage(0)}>
           <BookOpen size={18} />
@@ -40,20 +42,20 @@ export default function Gallery({
         {work.date} · {index + 1} / {entries.length}
       </small>
       <div role="status" className="board-prompt">
-        {work.prompt}
+        {tr.content(work.prompt)}
       </div>
       <div className="paper">
         <Sheet board={work.board} />
       </div>
       <div className="flex justify-between flex-wrap">
         <button disabled={!index} onClick={() => setPage(index - 1)}>
-          Previous
+          {tr("Previous")}
         </button>
         <button
           disabled={index === entries.length - 1}
           onClick={() => setPage(index + 1)}
         >
-          Next
+          {tr("Next")}
         </button>
       </div>
       {lesson ? (
@@ -66,24 +68,25 @@ export default function Gallery({
         >
           <Save size={18} />
           {JSON.stringify(book.saved[id]?.board) === JSON.stringify(work.board)
-            ? "Saved on this device"
-            : "Save my working"}
+            ? tr("Saved on this device")
+            : tr("Save my working")}
         </button>
       ) : (
         <ConfirmAction
-          title="Delete saved working"
-          description="Delete this saved working from this browser?"
-          action="Delete"
+          cancel={tr("Cancel")}
+          title={tr("Delete saved working")}
+          description={tr("Delete this saved working from this browser?")}
+          action={tr("Delete")}
           onConfirm={() => book.save(id)}
           trigger={
             <button className="text-red-800">
               <Trash2 size={18} />
-              Delete saved working
+              {tr("Delete saved working")}
             </button>
           }
         />
       )}
-      {book.error && <p role="alert">{book.error}</p>}
+      {book.error && <p role="alert">{tr.content(book.error)}</p>}
     </Modal>
   );
 }
