@@ -34,3 +34,6 @@ out/
 
 # Local fictional pilot database
 /.pilot-data/
+
+# Generated Storybook site
+/public/design-system-assets/

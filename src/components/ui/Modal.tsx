@@ -1,7 +1,7 @@
 "use client";
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { X } from "./icons";
 import type { ReactElement, ReactNode } from "react";
 
 // Radix portals the dialog outside the app shell. Also prevent background
@@ -45,7 +45,7 @@ export function Modal({
           <div className="flex items-center justify-between gap-2">
             <Dialog.Title className="text-xl font-black">{title}</Dialog.Title>
             <Dialog.Close aria-label={closeLabel}>
-              <X aria-hidden />
+              <X aria-hidden width={24} height={24} />
             </Dialog.Close>
           </div>
           {children}

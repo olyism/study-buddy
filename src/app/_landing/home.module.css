@@ -66,7 +66,14 @@
   .bar nav {
     @apply flex;
     gap: clamp(24px, 3vw, 56px);
-    margin-right: 5%;
+    margin-left: auto;
+  }
+  .bar {
+    column-gap: clamp(24px, 3vw, 56px);
+  }
+  .pricingLink[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 5px;
   }
   .open,
   .primary {
@@ -140,6 +147,15 @@
   }
   .home .demo:hover {
     @apply no-underline text-(--leaf);
+  }
+  .mission {
+    @apply bg-(--sage) px-5 py-16 text-center;
+  }
+  .mission h2 {
+    @apply mx-auto mt-4 mb-5 max-w-3xl;
+  }
+  .mission p {
+    @apply mx-auto mb-6 max-w-lg;
   }
   .how {
     @apply bg-(--sage) relative text-center;
@@ -261,14 +277,16 @@
     .hero img {
       width: 103%;
     }
-    .bar nav {
-      @apply m-0;
-    }
   }
-  @media (max-width: 800px) {
+  @media (max-width: 900px) {
     .bar nav {
       @apply hidden;
     }
+    .pricingLink {
+      @apply ml-auto text-sm;
+    }
+  }
+  @media (max-width: 800px) {
     .hero,
     .week,
     .steps {
@@ -327,6 +345,16 @@
     }
   }
   @media (max-width: 390px) {
+    .bar .open svg {
+      display: none;
+    }
+    .bar .logo {
+      font-size: 19px;
+      gap: 4px;
+    }
+    .bar .logo svg {
+      width: 27px;
+    }
     .buttons {
       @apply gap-3.5 text-[14px] flex-wrap;
     }

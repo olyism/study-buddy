@@ -1,0 +1,21 @@
+@reference "tailwindcss";
+.pricing {
+  @apply mx-auto max-w-7xl px-5 pt-9 pb-16 text-center sm:pt-12;
+}
+.title {
+  @apply mt-4 mb-5;
+}
+.accent {
+  @apply text-(--leaf);
+}
+.options {
+  @apply mx-auto mt-9 mb-6 grid max-w-md gap-4 text-left;
+}
+@media (min-width: 840px) {
+  .options {
+    @apply max-w-6xl grid-cols-3;
+  }
+}
+.privacy {
+  @apply mb-5 text-base;
+}

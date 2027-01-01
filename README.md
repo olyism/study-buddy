@@ -37,6 +37,12 @@ The automated tests mock AI responses. For a live smoke test use a synthetic han
 
 The Next.js App Router uses React and Tailwind CSS 4 through PostCSS. Shared [UI components](src/components/ui/) use Radix primitives for selection, disclosure, dialogs and destructive confirmations. Use native links, buttons and form fields for standard browser actions. Use Tailwind utilities in JSX or in the component layer with `@apply`. CSS Modules scope route-specific layouts, responsive rules and artwork. Controls with `data-ui` supply their own button styling and inherit the global focus outline.
 
+### Design system
+
+Open `/design-system` directly for the Storybook catalogue. It is unlinked and marked noindex, but anyone with the URL can view it. Use only fictional examples. Both `npm run dev` and `npm run build` generate this snapshot. For live editing run `npm run storybook` on port 6006. Run `npm run build-storybook` to refresh the snapshot after changes.
+
+Use the shared [Heroicons](src/components/ui/icons.ts) for new UI. Existing learner screens also use Lucide. Keep stories next to their components in [src/components/ui](src/components/ui/) and exercise real interactions, including disabled and keyboard states.
+
 ## Local development
 
 Use Node.js 24 and npm. Run `npm ci`, then `npm run dev` and open [localhost:3000](http://localhost:3000).

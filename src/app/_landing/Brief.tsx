@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Check, Lightbulb, MailOpen } from "lucide-react";
+import { Check, Lightbulb, MailOpen } from "../../components/ui/icons";
 import { Choices } from "../../components/ui/Choices";
 import s from "./home.module.css";
 
@@ -35,7 +35,7 @@ export function Brief() {
     <section className={s.week} id="week">
       <div>
         <div className={s.label}>
-          <MailOpen size={19} /> Sample weekly brief
+          <MailOpen width={19} height={19} /> Sample weekly brief
         </div>
         <h2>What would you do tonight?</h2>
         <p>
@@ -58,7 +58,7 @@ export function Brief() {
         <div className={s.caption}>
           Year 8 maths · Ratios{" "}
           <span>
-            <Check size={16} />
+            <Check width={16} height={16} />
             Shared by Sam
           </span>
         </div>
@@ -69,7 +69,7 @@ export function Brief() {
         </p>
         <div>
           <strong>
-            <Lightbulb size={19} />
+            <Lightbulb width={19} height={19} />
             One thing to try
           </strong>
           <p>{example.action}</p>

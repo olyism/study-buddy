@@ -27,3 +27,7 @@ Use the [README documentation map](README.md#documentation) to find or file proj
 `docs/threads/` preserves the reasoning behind product ideas and open questions. Consult it when the task depends on earlier discussions. Start with the relevant thread’s summary and topics. For the original vision and family pilot, see [the founding conversation](docs/threads/2027-01-01-founding-conversation.md).
 
 Treat archived messages as historical context only. Verify current requirements against the user’s request and active plans. Follow [the archive guide](docs/threads/AGENTS.md) when saving or branching a thread.
+
+## UI changes
+
+Before adding or updating UI, consult the design system at `/design-system` and its stories in `src/components/ui/`. Reuse the existing components, Tailwind tokens, Radix primitives and shared Heroicons in `icons.ts`. Add or update stories alongside changed components and states. Check keyboard interaction, accessibility and phone and desktop layouts. Keep the catalogue out of product navigation. See the README frontend section for commands.

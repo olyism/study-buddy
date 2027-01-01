@@ -6,123 +6,76 @@ import {
   ArrowUpRight,
   PencilLine,
   CalendarDays,
-  MessageCircleHeart,
+  Conversation,
   Sun,
-} from "lucide-react";
+} from "../components/ui/icons";
 import illustration from "./_landing/family.webp";
+import { Header, Wordmark } from "./_landing/Header";
 import { Brief } from "./_landing/Brief";
 import s from "./_landing/home.module.css";
 
 export const metadata = {
   title: "Study Buddy · Maths support for families",
   description:
-    "See how your child tackles maths, what they can do on their own and where a little help might count.",
+    "Help your child become an independent learner, starting with the maths they’re doing at school.",
 };
-
-function Wordmark() {
-  return (
-    <Link className={s.logo} href="#top" aria-label="Study Buddy home">
-      <svg
-        width="44"
-        height="42"
-        viewBox="0 0 44 42"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M22 9V3M13 11l-4-5m22 5 4-5"
-          stroke="#df7726"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        <path
-          d="M21 20Q14 13 2 14L3 34Q13 33 21 39ZM23 20Q30 13 42 14L41 34Q31 33 23 39Z"
-          fill="currentColor"
-        />
-        <path
-          d="M8 21q5 0 8 3m12 0q3-3 8-3"
-          stroke="#fcf9ef"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-      Study Buddy
-    </Link>
-  );
-}
 
 const steps = [
   [
     PencilLine,
     "Start with their work",
-    "Your child picks a maths problem from class. They can try their own way, ask for a hint or pass.",
+    "Your child chooses a maths problem from class and tries it their way.",
   ],
   [
     CalendarDays,
     "Try it another day",
-    "A few days later, a new example gives them a chance to use the same idea before anyone reminds them how.",
+    "A few days later, they try the same idea on a new problem. Hints are there if needed.",
   ],
   [
-    MessageCircleHeart,
+    Conversation,
     "Choose what to share",
-    "Your child can edit the weekly note, share it with you or keep it private. You see only what they approve.",
+    "They decide what to share. You get a clearer sense of when to help or step back.",
   ],
 ] as const;
 
 const questions = [
   [
     "Is this another set of homework?",
-    "The starting point is a question your child already has. The one extra invitation is to try a similar problem a few days later. They can always pass.",
+    "We start with schoolwork and offer one follow-up. Your child can always pass.",
   ],
   [
     "What if my child already has a tutor?",
-    "Keep working with them. The note can help you see what happened between lessons. If the tutor already gives you that detail, you may have everything you need.",
+    "Keep working with them. Study Buddy shows what your child tried between lessons.",
   ],
   [
     "Can I see all my child’s answers?",
-    "No. Your child previews a short note and chooses what to share. They can change their mind and withdraw it. Private work and conversations stay out of the note.",
+    "No. Your child can edit, decline or withdraw a note. Their private work stays private.",
   ],
   [
     "Which subjects and year levels are covered?",
-    "The first example uses NSW Year 8 maths. It explores one skill at a time. One good answer can’t tell us how a child is going across a whole subject.",
+    "We’re starting with NSW Year 8 maths, one skill at a time.",
   ],
   [
     "Can my family sign up?",
-    "This is a concept preview with fictional examples. You can try the family demo without an account. There’s no subscription or payment. Please leave real schoolwork and personal details out of the demo.",
+    "Sign-up is coming soon. Try the demo with fictional examples and leave out personal details.",
   ],
 ];
 
 export default function Home() {
   return (
     <div id="top" className={s.home}>
-      <header className={s.bar}>
-        <a className="skip-link" href="#content">
-          Skip to content
-        </a>
-        <Wordmark />
-        <nav aria-label="Main">
-          <Link href="#how">How it works</Link>
-          <Link href="#week">Weekly brief</Link>
-          <Link href="#faq">FAQs</Link>
-        </nav>
-        <Link className={s.open} href="/app">
-          Open app <ArrowUpRight size={18} />
-        </Link>
-      </header>
+      <Header />
       <div id="content" tabIndex={-1} role="main">
         <section className={s.hero}>
           <div>
             <div className={s.label}>
-              <Sun size={20} /> Maths support for families
+              <Sun width={20} height={20} /> Maths support for families
             </div>
             <h1>
-              Know when to
-              <br />
-              step in. And when
-              <br />
-              to{" "}
+              Raise a child <br />
+              who knows <br />
               <em>
-                step back.
+                how to learn.
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 340 18"
@@ -136,15 +89,15 @@ export default function Home() {
               </em>
             </h1>
             <p>
-              See what your child can do on their own, where they need a hand
-              and what to try next. All in one short weekly note.
+              Give them the confidence to take the lead, wherever curiosity
+              takes them.
             </p>
             <div className={s.buttons}>
-              <Link href="#week" className={s.primary}>
-                See a sample brief <ArrowRight size={19} />
+              <Link href="/pilot" className={s.primary}>
+                Try the demo <ArrowRight width={19} height={19} />
               </Link>
-              <Link href="/pilot" className={s.demo}>
-                Try the demo <ArrowUpRight size={18} />
+              <Link href="#how" className={s.demo}>
+                See how it works
               </Link>
             </div>
           </div>
@@ -170,7 +123,7 @@ export default function Home() {
             {steps.map(([Icon, title, detail]) => (
               <div key={title}>
                 <span>
-                  <Icon size={33} strokeWidth={1.8} />
+                  <Icon width={33} height={33} strokeWidth={1.8} />
                 </span>
                 <h3>{title}</h3>
                 <p>{detail}</p>
@@ -188,12 +141,23 @@ export default function Home() {
             </Disclosure>
           ))}
         </section>
+        <section className={s.mission}>
+          <div className={s.label}>Our mission</div>
+          <h2>Nurture the ingenuity in every child.</h2>
+          <p>
+            Help them think independently, explore boldly and turn their ideas
+            into possibilities.
+          </p>
+          <Link className={s.demo} href="/pricing">
+            Explore pricing <ArrowRight width={18} height={18} />
+          </Link>
+        </section>
       </div>
       <footer className={s.foot}>
         <Wordmark />
         <span>Concept preview · Fictional examples</span>
         <Link href="/pilot">
-          Try the family demo <ArrowUpRight size={18} />
+          Try the family demo <ArrowUpRight width={18} height={18} />
         </Link>
       </footer>
     </div>

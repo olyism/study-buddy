@@ -2,7 +2,7 @@
 
 import * as RadioGroup from "@radix-ui/react-radio-group";
 import * as Checkbox from "@radix-ui/react-checkbox";
-import { Check } from "lucide-react";
+import { Check } from "./icons";
 
 const styles = {
   brief:
@@ -42,7 +42,7 @@ export function Choices<T extends string | number>({
           className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 ${styles[variant]}`}
         >
           <RadioGroup.Indicator>
-            <Check aria-hidden size={16} />
+            <Check aria-hidden width={16} height={16} />
           </RadioGroup.Indicator>
           {option}
         </RadioGroup.Item>
@@ -69,7 +69,7 @@ export function CheckOption({
     >
       <span className="grid size-5.5 shrink-0 place-items-center rounded border-2 border-(--purple) bg-white group-data-[state=checked]:bg-(--purple) group-data-[state=checked]:text-white">
         <Checkbox.Indicator>
-          <Check aria-hidden size={16} strokeWidth={3} />
+          <Check aria-hidden width={16} height={16} strokeWidth={3} />
         </Checkbox.Indicator>
       </span>
       {label}

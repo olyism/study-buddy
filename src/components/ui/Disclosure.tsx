@@ -1,6 +1,6 @@
 "use client";
 import * as Collapsible from "@radix-ui/react-collapsible";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "./icons";
 import type { ReactNode } from "react";
 
 export function Disclosure({
@@ -23,7 +23,8 @@ export function Disclosure({
         {title}
         <ChevronDown
           aria-hidden
-          size={22}
+          width={22}
+          height={22}
           className="shrink-0 group-data-[state=open]:rotate-180"
         />
       </Collapsible.Trigger>

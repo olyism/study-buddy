@@ -36,3 +36,16 @@ After each pair ask “What came to mind?” Record both choices verbatim. Keep 
 ## Close · 2 minutes
 
 “What would this replace, if anything? What would you want to check with your child first?” Compare stated preferences with the original story. Record any difference between intended actions before and after the brief. A hypothetical change still needs the [family trial](../experiments/pilot-scorecard.md). Keep founder interviews separate from independent parent interviews.
+
+## Optional pricing discussion · 5 minutes
+
+After the feature questions, open `/pricing`. Explain that the plans are proposals and no purchase is possible. Let the parent read first.
+
+- “How would you describe the difference between these options?”
+- “Which, if any, would you choose over what you do today? What would you keep, replace or give up?”
+- “What would you expect the teacher to do in a typical week? How often would you expect to meet, and how?”
+- “What would you need to know before spending that amount?”
+
+Record the parent’s own words, including a preference for their current routine. Keep interest in a teacher separate from demand for software. A plan choice here is hypothetical.
+
+With the three-plan preview, ask “When would the weekly free activity be enough?” Then ask for a recent occasion when a personalised follow-up or a teacher might have changed what happened. Track whether households return for another free activity and which paid feature they actually seek. Keep child control over sharing and access to hints constant.

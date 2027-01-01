@@ -1,0 +1,32 @@
+@reference "tailwindcss";
+.plan {
+  @apply flex min-w-0 flex-col rounded-3xl border border-[#ccdacc] bg-white p-6;
+}
+.symbol {
+  @apply grid size-12 place-items-center rounded-full bg-(--sage);
+}
+.name {
+  @apply mt-4 text-[23px] font-bold tracking-tight;
+  font-family: inherit;
+}
+.amount {
+  @apply my-4 flex items-baseline gap-2;
+}
+.price {
+  @apply text-[40px] leading-tight font-bold tracking-tight;
+}
+.detail {
+  @apply text-base sm:min-h-18;
+}
+.list {
+  @apply mt-5 mb-6 grid grow content-start gap-3 border-t border-[#dae3dd] pt-5 text-[15px];
+}
+.item {
+  @apply flex items-start gap-2;
+}
+.check {
+  @apply mt-1 shrink-0 text-(--leaf);
+}
+.soon {
+  @apply min-h-12 w-full cursor-not-allowed rounded-full bg-[#416457] font-semibold text-white;
+}

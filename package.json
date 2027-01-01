@@ -9,11 +9,16 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run src",
     "e2e": "playwright test",
-    "audit:a11y": "AUDIT=1 playwright test"
+    "audit:a11y": "AUDIT=1 playwright test",
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build-storybook": "storybook build -o public/design-system-assets --quiet",
+    "predev": "npm run build-storybook",
+    "prebuild": "npm run build-storybook"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/nunito": "^5.3.1",
+    "@heroicons/react": "^2.2.0",
     "@radix-ui/react-alert-dialog": "^1.2.8",
     "@radix-ui/react-checkbox": "^1.4.8",
     "@radix-ui/react-collapsible": "^1.2.8",
@@ -30,6 +35,9 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
+    "@storybook/addon-a11y": "^11.1.2",
+    "@storybook/addon-docs": "^11.1.2",
+    "@storybook/nextjs-vite": "^11.1.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
@@ -38,6 +46,7 @@
     "eslint-config-next": "^16.5.3",
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
+    "storybook": "^11.1.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"

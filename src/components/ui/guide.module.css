@@ -1,0 +1,38 @@
+@reference "tailwindcss";
+.guide {
+  @apply mx-auto max-w-5xl px-6 py-9;
+  overflow-wrap: anywhere;
+}
+.guide h1 {
+  @apply mt-12 mb-5 max-w-2xl;
+}
+.guide em {
+  @apply text-(--leaf);
+}
+.guide h2 {
+  @apply text-3xl mt-9 mb-4;
+}
+.guide p {
+  @apply max-w-2xl;
+}
+.grid {
+  @apply grid gap-3 my-5;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+}
+.grid code {
+  @apply text-sm;
+}
+.tile {
+  @apply flex flex-col gap-3 items-center py-6 rounded-xl bg-(--sage);
+}
+.swatch {
+  @apply h-20 rounded-xl border border-[#bccac4];
+}
+.type {
+  @apply text-3xl;
+  font-family: Georgia, serif;
+}
+.learner {
+  @apply text-2xl font-black text-(--ink);
+  font-family: "Nunito Variable", sans-serif;
+}
