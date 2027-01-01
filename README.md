@@ -19,6 +19,16 @@ New to Study Buddy? Start with the [founding conversation](docs/threads/2027-01-
 
 Use descriptive kebab-case filenames and link related documents. For example, link a pilot PRD to its research, implementation plan and scorecard. Remove a folder’s `.gitkeep` when adding its first document. Keep identifiable family data and confidential founder records out of Git.
 
+## Invite-only family accounts
+
+1. Open [Parent sign-in](https://study-buddy-ruddy-sigma.vercel.app/parent) and sign in with your invited email and temporary password. Choose a new password when prompted.
+2. Under **Account & family**, select **Create pairing code**. On a different device or browser profile open [Learner sign-in](https://study-buddy-ruddy-sigma.vercel.app/learner). Enter the code within ten minutes. No child email is needed.
+3. Try the sample activity and choose what to share. The parent selects a plan before seeing an approved note. Try withdrawing it, then revoke the device from the parent page.
+
+Each founder has an independent household. To test together, one parent must issue the code for the other person's learner device. Keep the activity fictional. The [public demo](https://study-buddy-ruddy-sigma.vercel.app/pilot) uses separate credentials and storage.
+
+See [Family access and provisioning](docs/engineering/family-access.md) for developer setup, account management, permissions and test cases. Review [AGENTS.md](AGENTS.md) when working in parallel. Share credentials through a private channel and keep them out of project files.
+
 ## Family practice
 
 Choose a school year, buddy, interest and weekly goal. Take the starting check or choose a topic. Daily practice revisits missed topics and adjusts difficulty based on year and recent answers. Finish a session to count it towards the weekly goal. Use the same browser profile to return.

@@ -18,7 +18,7 @@ async function codes(p: Page) {
 }
 
 async function login(p: Page, role: string, code: string) {
-  await p.goto("/pilot/" + role);
+  await p.goto("/pilot?role=" + role);
   await p.getByLabel(role + " code").fill(code);
   await click(p, "Sign in");
 }

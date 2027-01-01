@@ -31,3 +31,10 @@ Treat archived messages as historical context only. Verify current requirements 
 ## UI changes
 
 Before adding or updating UI, consult the design system at `/design-system` and its stories in `src/components/ui/`. Reuse the existing components, Tailwind tokens, Radix primitives and shared Heroicons in `icons.ts`. Add or update stories alongside changed components and states. Check keyboard interaction, accessibility and phone and desktop layouts. Keep the catalogue out of product navigation. See the README frontend section for commands.
+
+## Family access
+
+- Read [Family access](docs/engineering/family-access.md) before changing authentication, pairing, sessions or permissions. Keep the parent and learner entry points at `/parent` and `/learner`. The fictional `/pilot` sandbox has separate storage and credentials.
+- Verify identity, active membership and the role-specific permission on the server. Keep the parent projection limited to approved evidence. Never use a requested role or a client-provided household ID as authority.
+- Use disposable identities for tests. Never put credentials, codes, session cookies or identifiable family data in Git, screenshots, logs or thread archives. Keep administrative keys out of browser code.
+- Coordinate concurrent changes with the other developer. Inspect the working tree before editing, stage only your own changes and document any new environment variables or migrations. Verify both roles in separate browser contexts, including denial and revocation.

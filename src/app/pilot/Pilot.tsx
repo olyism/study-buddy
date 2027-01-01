@@ -24,6 +24,7 @@ import {
 } from "../../learning/pilot";
 import Link from "next/link";
 import { CheckOption } from "../../components/ui/Choices";
+import { FamilyLogin, FamilyDevices } from "../../components/ui/FamilyAccess";
 import Art from "./Art";
 import s from "./pilot.module.css";
 
@@ -83,10 +84,20 @@ function Parent({
 }
 type Role = "parent" | "learner";
 type Snapshot = {
+  paired?: boolean;
   view: ReturnType<typeof start> | ReturnType<typeof parentView>;
   version: string;
 };
-export default function Pilot({ role }: { role: Role }) {
+export default function Pilot({
+  role,
+  family = false,
+}: {
+  role: Role;
+  family?: boolean;
+}) {
+  const [change, setChange] = useState(false);
+  const [code, setCode] = useState("");
+
   const parent = role === "parent";
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [loading, setLoading] = useState(true);
@@ -107,7 +118,7 @@ export default function Pilot({ role }: { role: Role }) {
         setError("");
       }
       const post = (action: string) =>
-        fetch("/pilot/session", {
+        fetch(family ? "/api/family" : "/pilot/session", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ role, op: action, ...fields }),
@@ -118,19 +129,35 @@ export default function Pilot({ role }: { role: Role }) {
         if (op === "login" && res.ok) res = await post("read");
         const data = await res.json();
         if (current !== sequence.current) return;
+        if (op === "pair" && res.ok) {
+          setCode(data.code);
+          return;
+        }
+        if (op === "revoke" && res.ok) {
+          setCode("");
+          setSnapshot((old) => old && { ...old, paired: false });
+          setError("Learner access revoked.");
+          return;
+        }
         if (op === "logout" && res.ok) {
+          setChange(false);
+          setCode("");
           setSnapshot(undefined);
           setPrivate(false);
           return;
         }
         if (res.status === 401) {
+          setCode("");
+          if (op === "login") setChange(!!data.change);
           setSnapshot(undefined);
           setPrivate(false);
           if (op !== "read") setError(data.error ?? "");
           return;
         }
         if (!res.ok && res.status !== 409) throw Error();
+        if (family && parent && !data.pairing) setCode("");
         setSnapshot(data);
+        setChange(false);
         if (op !== "read" || res.status === 409) setError(data.error ?? "");
         if (op === "move" && res.ok) setPrivate(fields.event === "private");
         if (data.view.approval) setPrivate(false);
@@ -149,7 +176,7 @@ export default function Pilot({ role }: { role: Role }) {
         if (current === sequence.current) setLoading(false);
       }
     },
-    [role],
+    [role, family, parent],
   );
   const signedIn = !!snapshot;
   useEffect(() => {
@@ -204,6 +231,8 @@ export default function Pilot({ role }: { role: Role }) {
               Sign out
             </button>
           </div>
+        ) : family ? (
+          <span className="text-sm font-bold">Invite only</span>
         ) : (
           <Link href="/pilot">Demo setup</Link>
         )}
@@ -212,7 +241,7 @@ export default function Pilot({ role }: { role: Role }) {
         <div role="region" aria-label="Demo progress" className={s.strip}>
           <strong>
             <span />
-            Fictional demo
+            {family ? "Family account · sample work" : "Fictional demo"}
           </strong>
           <span>
             {!snapshot
@@ -249,39 +278,58 @@ export default function Pilot({ role }: { role: Role }) {
                     ? "See what your learner has chosen to share."
                     : "Pick up your maths session where you left off."}
                 </p>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void request("login", {
-                      code: new FormData(e.currentTarget).get("code"),
-                    });
-                  }}
-                >
-                  <label className={s.answer + " flex-col items-start"}>
-                    <span className="text-sm font-bold">
-                      {parent ? "Parent code" : "Learner code"}
-                    </span>
-                    <input
-                      className="w-full"
-                      name="code"
-                      type="password"
-                      autoComplete="off"
+                {family ? (
+                  <FamilyLogin
+                    parent={parent}
+                    change={change}
+                    busy={busy}
+                    onLogin={(fields) => request("login", fields)}
+                  />
+                ) : (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void request("login", {
+                        code: new FormData(e.currentTarget).get("code"),
+                      });
+                    }}
+                  >
+                    <label className={s.answer + " flex-col items-start"}>
+                      <span className="text-sm font-bold">
+                        {parent ? "Parent code" : "Learner code"}
+                      </span>
+                      <input
+                        className="w-full"
+                        name="code"
+                        type="password"
+                        autoComplete="off"
 
-                      required
-                      maxLength={32}
-                    />
-                  </label>
-                  <div className={s.actions}>
-                    <button disabled={busy} className={s.primary}>
-                      Sign in {arrow}
-                    </button>
-                    <Link href="/pilot">Get demo codes</Link>
-                  </div>
-                </form>
+                        required
+                        maxLength={32}
+                      />
+                    </label>
+                    <div className={s.actions}>
+                      <button disabled={busy} className={s.primary}>
+                        Sign in {arrow}
+                      </button>
+                      <Link href="/pilot">Get demo codes</Link>
+                    </div>
+                  </form>
+                )}
               </div>
             </>
           ) : parent && "update" in snapshot.view ? (
-            <Parent view={snapshot.view} choose={(plan) => send({ plan })} />
+            <>
+              <Parent view={snapshot.view} choose={(plan) => send({ plan })} />
+              {family && (
+                <FamilyDevices
+                  paired={!!snapshot.paired}
+                  busy={busy}
+                  code={code}
+                  manage={(op) => request(op)}
+                />
+              )}
+            </>
           ) : (
             <>
               {home && (
@@ -518,7 +566,11 @@ export default function Pilot({ role }: { role: Role }) {
         <div role="contentinfo" className={s.foot}>
           <LockKeyhole size={16} />
           {!snapshot
-            ? "Use the code from your demo setup."
+            ? family
+              ? parent
+                ? "Use your invited email address."
+                : "Ask your parent to create a code in Account & family."
+              : "Use the code from your demo setup."
             : parent
               ? "Only approved notes appear here."
               : approval

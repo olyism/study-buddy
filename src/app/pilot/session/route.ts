@@ -1,58 +1,11 @@
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { transaction } from "./store";
-import { NextRequest, NextResponse } from "next/server";
-import { start, move, plans, parentView } from "../../../learning/pilot";
+import { NextRequest } from "next/server";
+import { start, move } from "../../../learning/pilot";
 
 const cookie = "sb-pilot";
 const lifetime = 8 * 60 * 60;
-type Role = "parent" | "learner";
-type State = ReturnType<typeof start>;
-type Event = Parameters<typeof move>[1];
-const hash = (value: string) =>
-  createHash("sha256").update(value).digest("hex");
-const reply = (body: unknown, status = 200) =>
-  NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
-
-function allowed(role: Role, e: unknown): e is Event {
-  if (role === "parent")
-    return (
-      !!e &&
-      typeof e === "object" &&
-      "plan" in e &&
-      plans.some((p) => p === e.plan)
-    );
-  if (typeof e === "string")
-    return [
-      "choose",
-      "pass",
-      "hint",
-      "retry",
-      "later",
-      "accept",
-      "review",
-      "approve",
-      "private",
-      "reset",
-    ].includes(e);
-  if (!e || typeof e !== "object" || Object.keys(e).length !== 1) return false;
-  if ("toggle" in e) return e.toggle === "badges" || e.toggle === "rehearsal";
-  return (
-    "answer" in e &&
-    (e.answer === null ||
-      (typeof e.answer === "number" &&
-        Number.isFinite(e.answer) &&
-        e.answer >= 0 &&
-        e.answer <= 999999999))
-  );
-}
-function project(role: Role, state: State) {
-  if (role === "parent") return parentView(state);
-  const learner = { ...state };
-  delete learner.plan;
-  delete learner.after;
-  return learner;
-}
-
+import { hash, reply, allowed, project, type State } from "./access";
 export async function POST(req: NextRequest) {
   if (
     req.headers.get("origin") !==

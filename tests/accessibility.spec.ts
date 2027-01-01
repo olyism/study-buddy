@@ -25,7 +25,7 @@ test("keyboard navigation, disclosure, modal focus and narrow screens", async ({
   await page.goto("/pilot");
   await audit(page, "setup");
   for (const role of ["learner", "parent"]) {
-    await page.goto("/pilot/" + role);
+    await page.goto("/pilot?role=" + role);
     await expect(page.getByLabel(role + " code")).toBeVisible();
     await audit(page, role + "-login");
   }

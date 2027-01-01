@@ -70,7 +70,7 @@ export default function Entry() {
             {(["learner", "parent"] as const).map((role) => (
               <div key={role}>
                 <Link
-                  href={`/pilot/${role}`}
+                  href={`/pilot?role=${role}`}
                   target={codes ? "_blank" : undefined}
                   rel="noopener noreferrer"
                 >

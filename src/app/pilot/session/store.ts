@@ -28,21 +28,8 @@ async function initialise(sql: postgres.TransactionSql) {
 }
 
 export async function transaction<T>(work: Work<T>): Promise<T> {
-  const url =
-    process.env.PILOT_POSTGRES_URL ||
-    (process.env.VERCEL && process.env.POSTGRES_URL);
-  if (url) {
-    const connection = new URL(url);
-    connection.searchParams.delete("pgbouncer");
-    pool ??= postgres(connection.toString(), {
-      prepare: false,
-      max: 1,
-      idle_timeout: 15,
-      connect_timeout: 8,
-      ssl: process.env.VERCEL
-        ? { ca: supabaseCA, rejectUnauthorized: true }
-        : undefined,
-    });
+  const pool = connectionPool();
+  if (pool) {
     const result = await pool.begin(async (sql) => {
       if (!ready) {
         const [schema] =
@@ -78,5 +65,25 @@ export async function transaction<T>(work: Work<T>): Promise<T> {
     return response;
   } finally {
     db.close();
+  }
+}
+
+export function connectionPool() {
+  const url =
+    process.env.PILOT_POSTGRES_URL ||
+    (process.env.VERCEL && process.env.POSTGRES_URL);
+  if (url) {
+    const connection = new URL(url);
+    connection.searchParams.delete("pgbouncer");
+    pool ??= postgres(connection.toString(), {
+      prepare: false,
+      max: 1,
+      idle_timeout: 15,
+      connect_timeout: 8,
+      ssl: process.env.VERCEL
+        ? { ca: supabaseCA, rejectUnauthorized: true }
+        : undefined,
+    });
+    return pool;
   }
 }
