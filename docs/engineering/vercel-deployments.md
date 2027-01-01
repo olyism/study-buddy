@@ -6,9 +6,12 @@
 
 | Push to main | Expected result |
 | --- | --- |
-| Only README, AGENTS, docs, plans or other unlisted files | Checks only. No Vercel deployment or quota use. |
+| Only root `*.md` files, `docs/**` or `plans/**` | Neither workflow runs. No CI minutes or Vercel deployment quota used. |
+| Other changes outside the deployment allowlist, such as top-level tests | Checks only. |
 | Any change under `src/`, `public/` or `.storybook/` | Production deployment, even with docs in the same push. |
 | Listed dependency, build or deployment files, including the deploy workflow itself | Production deployment. |
+
+The [Checks push filter](../../.github/workflows/checks.yml) ignores everything under `docs/` and `plans/`, including assets and scripts. Keep CI inputs outside those folders. A push that also changes any other non-ignored file runs Checks. Pull requests always run Checks, including documentation changes.
 
 Storybook ships with the site through `prebuild`. Tests under `src/` count. Top-level `tests/` and database migrations alone do not deploy the site. Handle migrations separately.
 
@@ -33,6 +36,6 @@ It compares against the branch’s last successful deployment and builds if hist
 ## Maintenance and recovery
 
 - Add new build inputs to the workflow paths and the preview command above and in Vercel. Keep deployment-only workflow changes specific to production.
-- Compare [Actions runs](https://github.com/olyism/study-buddy/actions) and [all Vercel deployments](https://vercel.com/oly-sus-projects/study-buddy/deployments), including canceled records. For docs only, expect Checks and no deployment for that SHA. For app changes, expect one successful production job and one Ready deployment.
+- Compare [Actions runs](https://github.com/olyism/study-buddy/actions) and [all Vercel deployments](https://vercel.com/oly-sus-projects/study-buddy/deployments), including canceled records. For a docs-only push to `main`, expect no workflow runs and no deployment for that SHA. For app changes, expect one successful production job and one Ready deployment.
 - For a failed release, check the environment variables and OIDC policy first. Re-run the failed job only if the commit is still the intended release. Avoid deploying an older revision over a newer one.
 - To revert to Vercel Git builds, remove the deployment workflow and the `main` override together. Confirm Git builds resume, then retire the unused OIDC policy and GitHub environment.

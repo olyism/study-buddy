@@ -30,7 +30,7 @@ Treat archived messages as historical context only. Verify current requirements 
 
 ## Vercel deployments
 
-Keep automatic Vercel Git deployments disabled for `main` in [vercel.json](vercel.json). GitHub Actions owns production. Update [the workflow’s push paths](.github/workflows/deploy.yml) when build inputs move or change. Check the separate preview filter in the [deployment guide](docs/engineering/vercel-deployments.md). Preserve the main-only OIDC policy and never commit credentials. For docs-only pushes, verify that Checks runs, Deploy production is absent and Vercel has no deployment for the SHA. A canceled deployment still counts.
+Keep automatic Vercel Git deployments disabled for `main` in [vercel.json](vercel.json). GitHub Actions owns production. Update [the workflow’s push paths](.github/workflows/deploy.yml) when build inputs move or change. Check the separate preview filter in the [deployment guide](docs/engineering/vercel-deployments.md). Preserve the main-only OIDC policy and never commit credentials. For pushes to `main` limited to root `*.md`, `docs/` and `plans/`, verify that neither [Checks](.github/workflows/checks.yml) nor Deploy production runs and Vercel has no deployment for the SHA. Keep pull request checks enabled. A canceled deployment still counts.
 
 ## Linear coordination
 
