@@ -12,3 +12,9 @@ export type World = Readonly<{
   review?: PlainMessage;
 }>;
 export const plain: World = {};
+
+export type DailyWorld = {
+  name: string;
+  className?: string;
+  Companion?: React.ComponentType;
+};

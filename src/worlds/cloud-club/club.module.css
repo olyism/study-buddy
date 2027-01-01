@@ -734,3 +734,21 @@
   font-weight: 900;
   line-height: inherit;
 }
+.daily {
+  --daily-sky: url(/cloud-club/sky.webp);
+  --daily-face: url(/cloud-club/mint.png);
+  --daily-accent: #105844;
+}
+.daily .figure {
+  inset: 0;
+}
+.daily .spin {
+  position: absolute;
+  right: 7%;
+  bottom: 2%;
+  border-radius: 50%;
+  background: #fffd;
+  min-width: 48px;
+  display: grid;
+  place-items: center;
+}

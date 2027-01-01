@@ -1,6 +1,18 @@
 # Cloud Club · Mint edition
 
-Open [/learner/cloud-club](/learner/cloud-club) on a running Study Buddy server for the in-memory preview in English, Simplified Chinese or Traditional Chinese. This route does not read a family session or save responses. Reload to clear everything. For the paired sample, sign in at /learner, choose Cloud Club and use Classic view to return to account controls. The theme is opt-in for any paired learner. Pass decoration and bonus practice last only in the open experience. Family mode retains the existing sample activity, review and withdrawal behaviour. Day 5 is a simulated time jump. Use fictional work only, as described in [family access](../../engineering/family-access.md).
+## Daily practice · OLY-17
+
+Open [/learner/cloud-club](/learner/cloud-club) in Safari. No sign-in is required. Try the warm-up, use the touch keypad and draw or type your working. Pause returns to Today. Resume in the same tab before refreshing. The question, draft and any help used stay in memory only.
+
+Completing a three-question set with at least one submitted answer earns one day, even with mistakes or help. Skipping every question offers guided practice. There are seven rotating sets on the same ratio skill. Streaks use device-local calendar dates. A missed day ends the run and keeps the stickers. Same-day replay earns no additional credit.
+
+Only completion dates persist in `study-buddy.daily-preview.v1` in this browser, shared by its users and daily themes. Clearing site data removes them. Use a separate browser profile per learner. This preview sends no attempts to family reports.
+
+To add another skin, supply artwork and branding through `DailyWorld` and reviewed question wording through `PracticeCopy` to [DailyPreview](../../../src/app/learner/DailyPreview.tsx). Reuse [Daily](../../../src/components/learner/Daily.tsx) and [the same practice rules](../../../src/learning/daily.ts). The matched ratio prompts are rehearsal, not independent evidence of mastery.
+
+## Original show walkthrough
+
+Open [the optional show](/learner/cloud-club?mode=show) for the earlier in-memory story. For the paired sample, sign in at /learner, choose Cloud Club and use Classic view to return to account controls. The theme is opt-in for any paired learner. Pass decoration and bonus practice last only in the open experience. Family mode retains the existing sample activity, review and withdrawal behaviour. Day 5 is a simulated time jump. Use fictional work only, as described in [family access](../../engineering/family-access.md).
 
 ## First playthrough
 

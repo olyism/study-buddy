@@ -9,7 +9,7 @@ test("local Cloud Club from crew pass to poster", async ({ page }) => {
   page.on("request", (r) => {
     if (r.url().includes("/api/family")) calls++;
   });
-  await page.goto("/learner/cloud-club");
+  await page.goto("/learner/cloud-club?mode=show");
   await expect(page.getByText("The debut show")).toBeVisible();
   await audit(page, "club-home");
   await click("Start the show");
@@ -110,7 +110,7 @@ test("Cloud Club keeps questions still and honours reduced motion", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/learner/cloud-club");
+  await page.goto("/learner/cloud-club?mode=show");
   const loops = () =>
     page.evaluate(
       () =>
@@ -139,7 +139,7 @@ test("Cloud Club keeps questions still and honours reduced motion", async ({
 test("Mint hints and language changes keep the full-width working area and answer", async ({
   page,
 }) => {
-  await page.goto("/learner/cloud-club");
+  await page.goto("/learner/cloud-club?mode=show");
   await page.getByText("See this week’s setlist").click();
   await page.getByRole("button", { name: /Merch desk/ }).click();
   const paper = page.getByRole("img", { name: "Draw your working here" });
@@ -282,7 +282,7 @@ test("desktop preview works without artwork and never writes progress or contact
     if (url.pathname.startsWith("/cloud-club/")) return route.abort();
     return route.continue();
   });
-  await page.goto("/learner/cloud-club");
+  await page.goto("/learner/cloud-club?mode=show");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   await click("See this week’s setlist");
@@ -324,7 +324,7 @@ test("an artwork-free third style can run the shared flow", async ({
 test("Mint releases the canvas after context loss and remounts on return", async ({
   page,
 }) => {
-  await page.goto("/learner/cloud-club");
+  await page.goto("/learner/cloud-club?mode=show");
   const webgl = await page.evaluate(
     () => !!document.createElement("canvas").getContext("webgl2"),
   );
@@ -344,7 +344,7 @@ test("Mint releases the canvas after context loss and remounts on return", async
 });
 
 test("the whole world follows the learner language", async ({ page }) => {
-  await page.goto("/learner/cloud-club");
+  await page.goto("/learner/cloud-club?mode=show");
   await page.getByText("See this week’s setlist").click();
   await page.getByRole("button", { name: /Merch desk/ }).click();
   for (const [locale, title] of [
@@ -360,4 +360,54 @@ test("the whole world follows the learner language", async ({ page }) => {
   await page.locator("#club-answer").fill("30");
   await page.locator("#club-answer").press("Enter");
   await expect(page.getByText(/藍色徽章有/)).toBeVisible();
+});
+
+test("daily practice keeps drafts on pause and saves only a local completion date", async ({
+  page,
+  browserName,
+}) => {
+  if (browserName === "webkit")
+    await page.setViewportSize({ width: 1180, height: 820 });
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const requests: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() !== "GET" || r.url().includes("/api/"))
+      requests.push(r.url());
+  });
+  await page.goto("/learner/cloud-club");
+  await expect(
+    page.getByRole("heading", { name: "Today’s practice" }),
+  ).toBeVisible();
+  await audit(page, "daily-home");
+  await click("Start practice");
+  await click("7");
+  await click("Next question");
+  await click("3");
+  await click("Hint");
+  await audit(page, "daily-hint");
+  await click("Pause");
+  await click("Resume practice");
+  await expect(page.getByLabel("Your answer")).toHaveValue("3");
+  await click("0");
+  await click("Check answer");
+  await expect(page.getByText("With a hint")).toBeVisible();
+  await click("Next question");
+  await click("20");
+  await click("Finish practice");
+  await expect(page.getByText("Day one complete!")).toBeVisible();
+  await audit(page, "daily-complete");
+  await click("Done for today");
+  await click("Collection");
+  await expect(page.getByText("Sunshine")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("All done for today")).toBeVisible();
+  await click("See my progress");
+  await audit(page, "daily-progress");
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem("study-buddy.daily-preview.v1"),
+    ),
+  ).toMatch(/^\["\d{4}-\d\d-\d\d"\]$/);
+  expect(requests).toEqual([]);
 });

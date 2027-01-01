@@ -1,3 +1,4 @@
+import { Today } from "./Today";
 import { cookies, headers } from "next/headers";
 import { translator } from "../../../i18n/messages";
 import { preference, detect } from "../../../i18n/locales";
@@ -14,6 +15,10 @@ export async function generateMetadata() {
     robots: { index: false, follow: false },
   };
 }
-export default function Page() {
-  return <Preview />;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ mode?: string }>;
+}) {
+  return (await searchParams).mode === "show" ? <Preview /> : <Today />;
 }
