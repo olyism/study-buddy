@@ -94,10 +94,12 @@ export default function Pilot({ role }: { role: Role }) {
   const [error, setError] = useState("");
   const pending = useRef(false);
   const sequence = useRef(0);
+  const reading = useRef(false);
   const [privateChoice, setPrivate] = useState(false);
   const request = useCallback(
     async (op: string, fields: Record<string, unknown> = {}) => {
-      if (pending.current) return;
+      if (pending.current || (op === "read" && reading.current)) return;
+      if (op === "read") reading.current = true;
       const current = ++sequence.current;
       if (op !== "read") {
         pending.current = true;
@@ -139,6 +141,7 @@ export default function Pilot({ role }: { role: Role }) {
           "Couldn’t reach the demo. Reload to check your latest progress.",
         );
       } finally {
+        if (op === "read") reading.current = false;
         if (op !== "read") {
           pending.current = false;
           setBusy(false);

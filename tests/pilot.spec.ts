@@ -129,3 +129,20 @@ test("codes and session permissions are role-bound", async ({ page: p }) => {
   });
   expect(checks).toEqual([401, 403, ["update"]]);
 });
+
+test("a second family's parent cannot see an approved note", async ({
+  page,
+}) => {
+  const unrelated = await codes(page);
+  await walkthrough(page);
+  await click(page, "Share this note");
+  await expect(page.getByText("You shared this note.")).toBeVisible();
+  await click(page, "Sign out");
+  await expect(page.getByLabel("learner code")).toBeVisible();
+  await login(page, "parent", unrelated.parent);
+  await click(page, "Offer help");
+  await expect(page.getByText("Plan selected.")).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(
+    /shared|minutes|badges/i,
+  );
+});

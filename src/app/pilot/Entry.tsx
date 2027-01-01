@@ -21,9 +21,7 @@ export default function Entry() {
       if (!res.ok) throw Error();
       setCodes(await res.json());
     } catch {
-      setError(
-        "Couldn’t create codes. Check your local demo server and try again.",
-      );
+      setError("Couldn’t create codes. Please try again in a moment.");
     } finally {
       setBusy(false);
     }
@@ -58,7 +56,7 @@ export default function Entry() {
           </h1>
           <p>
             {codes
-              ? "Copy each code before opening its sign-in page. Codes last seven days. Use separate browsers or sign out between roles."
+              ? "Use one code on each device. Share only the other person’s code and sign-in page with them. Both codes last seven days."
               : "Create a pair of codes to try the same maths lesson as a learner and a parent. Use fictional data only."}
           </p>
           {!codes && (
