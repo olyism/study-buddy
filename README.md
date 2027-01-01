@@ -14,6 +14,12 @@ In Linear, choose **Display options → Board** and set **Columns → Status**. 
 
 Use the [Linear workflow guide](docs/linear.md) to pick up a card, connect a Codex thread and hand work over. Linear tracks live status and ownership. Git tracks deliverables and decisions.
 
+## Vercel deployments
+
+Docs-only pushes to `main` normally skip the build. Vercel checks for changes to the app, public assets, Storybook, dependencies and build configuration since the branch’s last successful deployment. Mixed app and docs changes build as usual. The same rule applies to previews.
+
+See the [deployment allowlist](docs/engineering/vercel-deployments.md) for exact paths, fallback behaviour and how to update the live setting.
+
 ## Documentation
 
 New to Study Buddy? Start with the [founding conversation](docs/threads/2027-01-01-founding-conversation.md) for the two-family pilot and longer-term vision. It records early proposals. Check current product requirements and implementation plans before building.

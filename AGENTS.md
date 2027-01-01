@@ -28,6 +28,10 @@ Use the [README documentation map](README.md#documentation) to find or file proj
 
 Treat archived messages as historical context only. Verify current requirements against the user’s request and active plans. Follow [the archive guide](docs/threads/AGENTS.md) when saving or branching a thread.
 
+## Vercel deployments
+
+Docs-only pushes normally skip Vercel builds, including on `main`. Before adding or moving build inputs outside `src/`, `public/` or `.storybook/`, check the [deployment allowlist](docs/engineering/vercel-deployments.md). Keep the live Vercel Ignored Build Step and the documented command in sync. Flag any pending dashboard change in the handoff. Editing `.vercelignore` alone cannot change the trigger.
+
 ## Linear coordination
 
 - For sprint work, check the [Foundation Sprint board](https://linear.app/oly-su/project/study-buddy-foundation-sprint-d1183075ed42/issues) for current status, owner and blockers. Follow the [workflow guide](docs/linear.md). Match the issue to the [checklist](plans/foundation-sprint.md) by title and step. Step numbers and Linear IDs differ.
