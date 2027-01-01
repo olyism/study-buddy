@@ -2,20 +2,22 @@
 
 ## Production from main
 
-[vercel.json](../../vercel.json) disables [automatic Git deployments](https://vercel.com/docs/project-configuration/git-configuration) for `main` only. GitHub evaluates the [Deploy production allowlist](../../.github/workflows/deploy.yml) before any runner requests Vercel credentials. The separate [Checks workflow](../../.github/workflows/checks.yml) runs independently and does not gate deployment.
+[vercel.json](../../vercel.json) disables [automatic Git deployments](https://vercel.com/docs/project-configuration/git-configuration) for `main` only. [Check and deploy production](../../.github/workflows/deploy.yml) calls the reusable [Checks workflow](../../.github/workflows/checks.yml) once per eligible push. The `deploy` job depends on `checks` through [GitHub’s `needs` rule](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idneeds). A failure or cancellation blocks deployment before Vercel authentication.
+
+The verification job runs `npm run check`, `npm run e2e` and `npm run audit:learner` without production credentials. It also compares the push endpoints against [production paths](../../.github/production-paths), one Git path per line. Only a successful run with `app_changed=true` unlocks the production job. That job checks out the tested SHA. It stops before authentication if the listed files on `main` have changed since that commit. Deployments run one at a time.
 
 | Push to main | Expected result |
 | --- | --- |
-| Only root `*.md` files, `docs/**` or `plans/**` | Neither workflow runs. No CI minutes or Vercel deployment quota used. |
+| Only root `*.md` files, `docs/**` or `plans/**` | No workflow runs. No CI minutes or Vercel deployment quota used. |
 | Other changes outside the deployment allowlist, such as top-level tests | Checks only. |
-| Any change under `src/`, `public/` or `.storybook/` | Production deployment, even with docs in the same push. |
-| Listed dependency, build or deployment files, including the deploy workflow itself | Production deployment. |
+| Any change under `src/`, `public/` or `.storybook/` | Deploy after checks pass, even with docs in the same push. |
+| Listed dependency, build or deployment files, including the deploy workflow and path list | Deploy after checks pass. |
 
-The [Checks push filter](../../.github/workflows/checks.yml) ignores everything under `docs/` and `plans/`, including assets and scripts. Keep CI inputs outside those folders. A push that also changes any other non-ignored file runs Checks. Pull requests always run Checks, including documentation changes.
+The [main push filter](../../.github/workflows/deploy.yml) ignores everything under `docs/` and `plans/`, including assets and scripts. Keep CI inputs outside those folders. A push that also changes any other non-ignored file runs Checks. Pull requests always run Checks, including documentation changes.
 
 Storybook ships with the site through `prebuild`. Tests under `src/` count. Top-level `tests/` and database migrations alone do not deploy the site. Handle migrations separately.
 
-[GitHub path filters](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#git-diff-comparisons) compare the push endpoints. They inspect up to 300 changed files. GitHub can run the workflow unconditionally for pushes over 1,000 commits or diff timeouts. Split large changes and verify the intended SHA deployed. A later docs push does not retry a failed release.
+[GitHub path filters](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#git-diff-comparisons) compare the push endpoints. They inspect up to 300 changed files. GitHub can run the workflow unconditionally for pushes over 1,000 commits or diff timeouts. Split large changes and verify the intended SHA deployed. The production path comparison uses Git directly after the workflow starts. A later docs-only or tests-only push does not retry a failed release.
 
 ## Credentials and permissions
 
@@ -35,7 +37,7 @@ It compares against the branch’s last successful deployment and builds if hist
 
 ## Maintenance and recovery
 
-- Add new build inputs to the workflow paths and the preview command above and in Vercel. Keep deployment-only workflow changes specific to production.
-- Compare [Actions runs](https://github.com/olyism/study-buddy/actions) and [all Vercel deployments](https://vercel.com/oly-sus-projects/study-buddy/deployments), including canceled records. For a docs-only push to `main`, expect no workflow runs and no deployment for that SHA. For app changes, expect one successful production job and one Ready deployment.
-- For a failed release, check the environment variables and OIDC policy first. Re-run the failed job only if the commit is still the intended release. Avoid deploying an older revision over a newer one.
-- To revert to Vercel Git builds, remove the deployment workflow and the `main` override together. Confirm Git builds resume, then retire the unused OIDC policy and GitHub environment.
+- Add new build inputs to `.github/production-paths` and the preview command above and in Vercel. Keep deployment-only workflow changes specific to production.
+- Compare [Actions runs](https://github.com/olyism/study-buddy/actions) and [all Vercel deployments](https://vercel.com/oly-sus-projects/study-buddy/deployments), including canceled records. For a docs-only push to `main`, expect no workflow runs and no deployment for that SHA. For app changes, verify that checks finished successfully before the deploy job started and that the Ready deployment matches the tested SHA.
+- If checks fail, inspect the failing step. Re-run transient failures on the intended commit or push a fix. If only tests changed in the fix, include an actual app change in the next release. For authentication failures check the environment variables and OIDC policy.
+- To revert to Vercel Git builds, restore the push trigger on Checks, remove the deployment workflow and remove the `main` override together. This removes the production gate. Confirm Git builds resume, then retire the unused OIDC policy and GitHub environment.
