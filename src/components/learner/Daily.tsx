@@ -18,6 +18,7 @@ import {
   X,
 } from "../ui/icons";
 import type { DailyWorld } from "./world";
+import { History, type HistoryProps } from "./History";
 import { Working } from "./Working";
 import { WorkProvider, useWork } from "./work";
 import s from "./daily.module.css";
@@ -28,7 +29,11 @@ export type DailyProps = {
   today: string;
   days: string[];
   temporary?: boolean;
-  complete: () => void;
+  nextIndex?: number;
+  complete: (index: number) => void;
+  history?: HistoryProps & {
+    finish: (index: number, replay: boolean, tries: Try[][]) => void;
+  };
 };
 type Page = "Today" | "Progress" | "Collection" | "exercise" | "celebrate";
 const tabs = [
@@ -81,7 +86,7 @@ export function Daily(props: DailyProps) {
   }, [page, step, feedback]);
   function begin() {
     if (run === undefined) {
-      setRun(done ? days.length - 1 : days.length);
+      setRun(props.nextIndex ?? (done ? days.length - 1 : days.length));
       setReview(done);
       record([[], [], []]);
       show(false);
@@ -107,8 +112,9 @@ export function Daily(props: DailyProps) {
         show(false);
         return;
       }
-      if (!review && !done) {
-        complete();
+      if (run !== undefined) props.history?.finish(run, review || done, tries);
+      if (!review && !done && run !== undefined) {
+        complete(run);
         go("celebrate");
       } else go("Today");
       setRun(undefined);
@@ -282,6 +288,7 @@ export function Daily(props: DailyProps) {
                   "Practice days are saved on this device. Hints and mistakes count.",
                 )}
               </p>
+              {props.history && <History {...props.history} />}
             </div>
           )}
           {page === "Collection" && (

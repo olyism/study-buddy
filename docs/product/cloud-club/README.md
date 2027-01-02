@@ -4,9 +4,9 @@
 
 Open [/learner/cloud-club](/learner/cloud-club) in Safari. No sign-in is required. Try the warm-up, use the touch keypad and draw or type your working. Pause returns to Today. Resume in the same tab before refreshing. The question, draft and any help used stay in memory only.
 
-Completing a three-question set with at least one submitted answer earns one day, even with mistakes or help. Skipping every question offers guided practice. There are seven rotating sets on the same ratio skill. Streaks use device-local calendar dates. A missed day ends the run and keeps the stickers. Same-day replay earns no additional credit.
+Completing a three-question set with at least one submitted answer earns one day, even with mistakes or help. Skipping every question offers guided practice. Two [weekly packs](../../../src/content/ratios/weeks.json) cover fourteen practice days. The second varies the requested share. After that, review repeats until another pack is published. See the [weekly ChatGPT guide](../../../plans/weekly-chatgpt.md). Streaks use device-local calendar dates. A missed day ends the run and keeps the stickers. Same-day replay earns no additional credit.
 
-Only completion dates persist in `study-buddy.daily-preview.v1` in this browser, shared by its users and daily themes. Clearing site data removes them. Use a separate browser profile per learner. This preview sends no attempts to family reports.
+Completion dates persist in `study-buddy.daily-preview.v1`. After extra review, `study-buddy.review-cursor.v1` tracks the next unpublished lesson. Progress → Practice history optionally saves the last 14 completed sets in `study-buddy.practice-history.v1`, including numeric answers, skips, hints and retries. Stop saving there to erase the records. These stores are shared by users and daily themes in this browser. Clearing site data removes them. Use a separate browser profile per learner. This preview sends no attempts to family reports.
 
 To add another skin, supply artwork and branding through `DailyWorld` and reviewed question wording through `PracticeCopy` to [DailyPreview](../../../src/app/learner/DailyPreview.tsx). Reuse [Daily](../../../src/components/learner/Daily.tsx) and [the same practice rules](../../../src/learning/daily.ts). The matched ratio prompts are rehearsal, not independent evidence of mastery.
 

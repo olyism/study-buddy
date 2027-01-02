@@ -1,3 +1,4 @@
+import packs from "../src/content/ratios/weeks.json";
 import { test, expect } from "@playwright/test";
 import { audit } from "./accessibility";
 import { start, move, parentView } from "../src/learning/pilot";
@@ -410,4 +411,109 @@ test("daily practice keeps drafts on pause and saves only a local completion dat
     ),
   ).toMatch(/^\["\d{4}-\d\d-\d\d"\]$/);
   expect(requests).toEqual([]);
+});
+
+test("weekly rollover and optional private practice history", async ({
+  page,
+}) => {
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await page.goto("/learner/cloud-club");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "study-buddy.daily-preview.v1",
+      JSON.stringify(
+        Array.from({ length: 7 }, (_, i) => "2020-01-0" + (i + 1)),
+      ),
+    ),
+  );
+  await page.reload();
+  await click("Progress");
+  await click("Practice history");
+  await click("Save future answers on this device");
+  await click("Today");
+  await click("Start practice");
+  await click("8");
+  await click("Next question");
+  await expect(page.getByText(/How many are red/)).toBeVisible();
+  await click("3");
+  await click("Check answer");
+  await click("Try again");
+  await click("Hint");
+  await page.getByLabel("Your answer").fill("18");
+  await click("Check answer");
+  await click("Next question");
+  await click("25");
+  await click("Finish practice");
+  await expect(page.getByText("Day one complete!")).toBeVisible();
+  await page.reload();
+  await click("Progress");
+  await click("Practice history");
+  await page.getByRole("button", { name: /^\d{4}-\d\d-\d\d/ }).click();
+  await expect(
+    page.getByText(/First try · 3 · Incorrect answer/),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Retry · 18 · Correct answer · With a hint/),
+  ).toBeVisible();
+  await audit(page, "weekly-history");
+  for (const [locale, title] of [
+    ["zh-Hans", "练习记录"],
+    ["zh-Hant", "練習紀錄"],
+    ["en-AU", "Practice history"],
+  ]) {
+    await page.getByRole("combobox").selectOption(locale);
+    await expect(page.getByRole("button", { name: title })).toBeVisible();
+  }
+  await click("Stop saving and delete answer history");
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem("study-buddy.practice-history.v1"),
+    ),
+  ).toBeNull();
+  await click("Today");
+  await expect(page.getByText("All done for today")).toBeVisible();
+});
+
+test("extra review earns a date without skipping a future release", async ({
+  page,
+}) => {
+  await page.goto("/learner/cloud-club");
+  await page.evaluate(
+    (length) =>
+      localStorage.setItem(
+        "study-buddy.daily-preview.v1",
+        JSON.stringify(
+          Array.from({ length }, (_, i) =>
+            new Date(Date.UTC(2020, 0, i + 1)).toISOString().slice(0, 10),
+          ),
+        ),
+      ),
+    packs.length * 7,
+  );
+  await page.reload();
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  for (const name of [
+    "Start practice",
+    "I’m unsure",
+    "Next question",
+    "1",
+    "Check answer",
+    "Next question",
+    "I’m unsure",
+    "Finish practice",
+  ])
+    await click(name);
+  await expect(page.getByText("Day one complete!")).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("study-buddy.review-cursor.v1")!),
+    ),
+  ).toMatchObject({ index: (packs.length - 1) * 7, next: packs.length * 7 });
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem("study-buddy.practice-history.v1"),
+    ),
+  ).toBeNull();
 });

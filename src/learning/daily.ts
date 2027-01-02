@@ -1,5 +1,6 @@
 import { shift } from "./practice";
-import { split, type Split } from "./ratio";
+import { practiceDay } from "../content/ratios/weeks";
+import { split } from "./ratio";
 
 export function localDay(date = new Date()) {
   return [
@@ -52,33 +53,32 @@ export function qualifies(tries: Try[][]) {
   );
 }
 export function dailySet(index: number) {
-  const [a, b, share, c, d, last] = [
-    [2, 5, 6, 5, 4, 4],
-    [3, 4, 5, 2, 3, 6],
-    [2, 3, 8, 4, 5, 5],
-    [3, 5, 4, 3, 2, 7],
-    [4, 5, 6, 3, 4, 8],
-    [2, 4, 9, 5, 3, 6],
-    [2, 7, 5, 4, 3, 9],
-  ][index % 7];
-  const make = (x: number, y: number, m: number, target: number): Split => ({
-    parts: [x, y],
-    total: (x + y) * m,
-    target,
-  });
-  const parts = make(a, b, share, 1),
-    transfer = make(c, d, last, 0);
+  const { main: parts, transfer } = practiceDay(index);
+  const [a, b] = parts.parts;
   const count = split(parts).count;
-  const answer = split(transfer).key;
+  const { key: answer, share } = split(transfer);
+  const other = transfer.total - answer;
   const choices = (values: number[]) =>
     values.slice(index % 3).concat(values.slice(0, index % 3));
   return [
-    { item: parts, key: count, options: choices([b, count, a * b]) },
+    {
+      item: parts,
+      key: count,
+      options: choices([b, count, a * b === count || a * b === b ? a : a * b]),
+    },
     { item: parts, key: split(parts).key, options: [] },
     {
       item: transfer,
       key: answer,
-      options: choices([last * d, answer, answer + (c > d ? last : -last)]),
+      options: choices([
+        other,
+        answer,
+        answer > other || answer === share
+          ? answer + share === other
+            ? answer + 2 * share
+            : answer + share
+          : answer - share,
+      ]),
     },
   ];
 }
